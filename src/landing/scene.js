@@ -4,9 +4,9 @@
 //   0 hero      low angle, looking up at the core
 //   1 reveal    pull back, the particle floor appears
 //   2 markets   skim low across the floor while it swells like a price line
-//   3 showcase  rise and drift left (the phone mockup sits in front)
-//   4 vault     the floor lifts off and assembles into a vault around the core
-//   5 close     wide shot, the vault opens out
+//   3 showcase  rise and drift left (the chart steps sit in front)
+//   4 vault     the floor lifts off and assembles into a cube around the core
+//   5 close     wide shot, the cube opens out
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -244,19 +244,37 @@ export function createStage(canvas, { mobile = false } = {}) {
 
   const camera = new THREE.PerspectiveCamera(mobile ? 50 : 38, 1, 0.1, 120);
 
-  // The core: a cut crystal with a blue light inside.
+  // The core: a polished gold dollar sign (an S-shaped tube with a bar through it),
+  // with a thin ring orbiting it like the rim of a coin.
   const core = new THREE.Group();
   core.position.y = CORE_Y;
-  const gemGeo = new THREE.OctahedronGeometry(1, 1);
-  gemGeo.scale(0.44, 0.8, 0.44);
-  const gem = new THREE.Mesh(gemGeo, new THREE.MeshPhysicalMaterial({
-    color: 0xfff6e6, emissive: 0xd97706, emissiveIntensity: 0.3, roughness: 0.03, metalness: 0, transmission: 1, thickness: 1.5, ior: 1.75,
-    dispersion: 0.35, flatShading: true, clearcoat: 1, clearcoatRoughness: 0.04,
-    attenuationColor: new THREE.Color(0xb45309), attenuationDistance: 1.6, envMapIntensity: 2.4,
-  }));
-  core.add(gem);
-  const heart = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11, 2), new THREE.MeshBasicMaterial({ color: ACCENT.clone().multiplyScalar(5), toneMapped: false }));
-  heart.visible = false; // seen through the facets it splits into blobs; the glow carries the light
+  const gold = new THREE.MeshPhysicalMaterial({
+    color: 0xffb46b, metalness: 1, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08,
+    emissive: 0xb45309, emissiveIntensity: 0.22, envMapIntensity: 2.2,
+  });
+  const S_PTS = [
+    [0.36, 0.40], [0.24, 0.55], [0.0, 0.6], [-0.27, 0.53], [-0.37, 0.34], [-0.27, 0.14], [0.0, 0.03],
+    [0.27, -0.08], [0.37, -0.29], [0.27, -0.5], [0.0, -0.58], [-0.24, -0.53], [-0.36, -0.38],
+  ].map(([x, y]) => new THREE.Vector3(x, y, 0));
+  const sCurve = new THREE.CatmullRomCurve3(S_PTS, false, 'catmullrom', 0.5);
+  const R = 0.095;
+  const dollar = new THREE.Group();
+  dollar.add(new THREE.Mesh(new THREE.TubeGeometry(sCurve, mobile ? 90 : 160, R, mobile ? 14 : 24, false), gold));
+  [S_PTS[0], S_PTS[S_PTS.length - 1]].forEach((pt) => {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(R, 20, 14), gold);
+    cap.position.copy(pt);
+    dollar.add(cap);
+  });
+  const bar = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 1.42, 6, 16), gold);
+  dollar.add(bar);
+  dollar.scale.setScalar(1.05);
+  core.add(dollar);
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.98, 0.012, 8, 120),
+    new THREE.MeshBasicMaterial({ color: ACCENT.clone().multiplyScalar(2.2), toneMapped: false, transparent: true, opacity: 0.75 })
+  );
+  ring.rotation.x = Math.PI / 2.3;
+  core.add(ring);
   const glowTex = glowTexture();
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xe8742a, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.scale.setScalar(2.2);
@@ -333,6 +351,13 @@ export function createStage(canvas, { mobile = false } = {}) {
     // opening shot (skipped for reduced motion)
     const intro = still ? 1 : easeIO(Math.min(1, time / INTRO));
     if (intro < 1) { camPos.lerpVectors(introPos, camPos, intro); look.lerpVectors(introLook, look, intro); }
+    // Wide screens: the hero copy sits on the left, so slide the shot and the dollar sits to
+    // its right; it glides back to centre as the first chapter scrolls away.
+    if (camera.aspect > 1.15) {
+      const shift = 1.35 * (1 - smooth(0.15, 0.85, t));
+      camPos.x -= shift;
+      look.x -= shift;
+    }
     camera.position.copy(camPos);
     camera.lookAt(look);
 
@@ -356,8 +381,10 @@ export function createStage(canvas, { mobile = false } = {}) {
     edges.scale.setScalar(1 + open * 0.6);
 
     core.position.y = CORE_Y + Math.sin(time * 0.8) * 0.06;
-    gem.rotation.y = time * 0.25 + t * 1.4 + (1 - intro) * 5.0;
-    gem.rotation.z = Math.sin(time * 0.3) * 0.05;
+    dollar.rotation.y = Math.sin(time * 0.55) * 0.6 + Math.sin(t * 1.3) * 0.4 + (1 - intro) * 6.283;
+    dollar.rotation.z = Math.sin(time * 0.3) * 0.06;
+    ring.rotation.z = time * 0.35;
+    ring.rotation.y = Math.sin(time * 0.4) * 0.25;
     const flare = Math.max(0, 1 - Math.abs(time - INTRO + 0.35) / 0.6) * 0.45; // brief glow as the camera lands
     const pulse = 0.3 + Math.sin(time * 1.6) * 0.05 + (still ? 0 : flare);
     glow.material.opacity = pulse * (1 - smooth(1.6, 2.4, t) * 0.4) * (1 - calm * 0.75);

@@ -1,14 +1,13 @@
-// Phone tab bar: the calm dark glass pill with the white brand disc in the middle. The active
-// icon fills in and pops, a small accent dot slides under it, the disc twists open Quick
-// actions, and the bar tucks away while you scroll down and returns when you scroll up.
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+// Phone tab bar: docked to the bottom edge. The active tab sits in a tinted pill, the raised
+// squircle "+" key opens Quick actions as a bottom sheet (and turns into a close key), and
+// the bar tucks away while you scroll down and returns when you scroll up.
+import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowDownToLine, ArrowUpFromLine, Bot, Copy, Coins, Building2,
-  LineChart, Cpu, CreditCard, Lock, Wallet, X, PieChart, Trophy, ArrowLeftRight, History
+  LineChart, Cpu, CreditCard, Lock, Wallet, X, PieChart, Trophy, ArrowLeftRight, History, Plus
 } from "lucide-react";
 import "./Navbar.css";
-import { BrandLogo } from "./lib/useBrand";
 import Duo from "./components/icons/Duo";
 
 const TABS = [
@@ -53,9 +52,10 @@ function QuickActions({ onClose }) {
   return (
     <div className="fixed inset-0 z-[1100]" role="dialog" aria-modal="true" aria-label="Quick actions">
       <div className={`absolute inset-0 bg-black/55 backdrop-blur-[3px] ${leaving ? "qa-fade-out" : "qa-fade-in"}`} onClick={() => close()} />
-      <div className={`qa-sheet absolute inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+108px)] mx-auto max-w-[380px] rounded-[28px] p-4 ${leaving ? "qa-sheet-out" : "qa-sheet-in"}`}>
-        <div className="flex items-center justify-between mb-3 px-1">
-          <div><p className="text-[15px] font-semibold tracking-[-0.02em] text-zinc-100">Quick actions</p><p className="text-[11px] text-neutral-500">Everything, one tap away</p></div>
+      <div className={`qa-sheet tv-sheet absolute ${leaving ? "qa-sheet-out" : "qa-sheet-in"}`}>
+        <div className="tv-grab" aria-hidden />
+        <div className="flex items-center justify-between mb-4 px-1">
+          <div><p className="tv-display text-[24px] leading-none text-zinc-100">Quick <em>actions</em></p><p className="text-[11px] text-neutral-500 mt-1">Everything, one tap away</p></div>
           <button type="button" data-no-busy onClick={() => close()} className="topbar-btn !w-8 !h-8" aria-label="Close"><X className="w-3.5 h-3.5" /></button>
         </div>
         <div className="grid grid-cols-5 gap-y-3.5 gap-x-1">
@@ -76,17 +76,9 @@ const Navbar = ({ style = {} }) => {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const refs = useRef({});
-  const [pill, setPill] = useState(null);
   useEffect(() => { setOpen(false); setHidden(false); }, [location.pathname]);
 
   const activeTab = TABS.find((t) => t && (location.pathname === t.to || (t.also || []).some((p) => location.pathname.startsWith(p))));
-
-  // Glide the highlight to the active tab.
-  useLayoutEffect(() => {
-    const el = activeTab && refs.current[activeTab.to];
-    setPill(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
-  }, [activeTab?.to]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Tuck away while scrolling down, come back on scroll up (or near the top / bottom).
   useEffect(() => {
@@ -112,22 +104,22 @@ const Navbar = ({ style = {} }) => {
   return (
     <>
       {open && <QuickActions onClose={() => setOpen(false)} />}
-      <nav className={`navbar ${hidden && !open ? "is-hidden" : ""}`} style={style} aria-label="Main">
-        <div className="navbar-content">
-          {pill && <span className="nav-dot" style={{ transform: `translateX(${pill.left + pill.width / 2 - 9}px)` }} aria-hidden />}
+      <nav className={`tv-tabbar ${hidden && !open ? "is-hidden" : ""}`} style={style} aria-label="Main">
+        <div className="tv-tabbar-row">
           {TABS.map((t) => {
             if (!t) {
               return (
-                <button key="action" type="button" data-no-busy className={`nav-logo ${open ? "is-open" : ""}`} onClick={() => setOpen((v) => !v)} aria-label="Quick actions" aria-expanded={open}>
-                  <BrandLogo square className="action-icon" />
+                <button key="action" type="button" data-no-busy className={`tv-fab ${open ? "is-open" : ""}`} onClick={() => setOpen((v) => !v)}
+                  aria-label={open ? "Close quick actions" : "Quick actions"} aria-expanded={open}>
+                  <Plus className="w-6 h-6" strokeWidth={2.2} />
                 </button>
               );
             }
             const active = activeTab === t;
             return (
-              <Link key={t.to} ref={(el) => { refs.current[t.to] = el; }} to={t.to} className={`nav-item ${active ? "active" : ""}`} aria-current={active ? "page" : undefined}>
-                <Duo key={active ? "on" : "off"} name={t.icon} size={24} soft={active ? 1 : 0} ink={active ? "var(--nav-ink)" : undefined} className="nav-icon" />
-                <span className="nav-label">{t.label}</span>
+              <Link key={t.to} to={t.to} className={`tv-tab ${active ? "is-on" : ""}`} aria-current={active ? "page" : undefined}>
+                <span className="tv-tab-pill"><Duo key={active ? "on" : "off"} name={t.icon} size={22} soft={active ? 0.35 : 0} className="nav-icon" /></span>
+                <span className="tv-tab-label">{t.label}</span>
               </Link>
             );
           })}

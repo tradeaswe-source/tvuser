@@ -19,7 +19,7 @@ import Duo from '../icons/Duo';
 /* ================================ data hooks ================================ */
 
 let sparkCache = {};
-function useSparklines(symbols) {
+export function useSparklines(symbols) {
   const key = symbols.join(',');
   const [lines, setLines] = useState(sparkCache);
   useEffect(() => {
@@ -33,7 +33,7 @@ function useSparklines(symbols) {
 }
 
 let marketsCache = null;
-function useMarkets() {
+export function useMarkets() {
   const [data, setData] = useState(marketsCache);
   useEffect(() => {
     let alive = true;
@@ -51,7 +51,7 @@ function useMarkets() {
  * held the line would be flat, so the chart shows Bitcoin instead and says so.
  */
 const histCache = {};
-function usePortfolioSeries(data, range) {
+export function usePortfolioSeries(data, range) {
   const held = useMemo(() => (data?.assets || []).filter((a) => a.balance > 0 && a.price).slice(0, 12), [data]);
   const market = held.length === 0;
   const symbols = market ? ['BTC'] : held.map((a) => a.symbol);
@@ -71,7 +71,7 @@ function usePortfolioSeries(data, range) {
 
   return useMemo(() => {
     if (!data || !raw?.series) return null;
-    const btcNow = (data.assets || []).find((a) => a.symbol === 'BTC')?.price;
+    const btcNow = (data.assets || []).find((a) => a.symbol === 'BTC')?.price || raw.series.BTC?.[raw.series.BTC.length - 1]?.[1];
     const list = market
       ? [{ s: 'BTC', bal: 1, now: btcNow, pts: raw.series.BTC }]
       : held.map((a) => ({ s: a.symbol, bal: a.balance, now: a.price, pts: raw.series[a.symbol] }));
@@ -89,7 +89,7 @@ function usePortfolioSeries(data, range) {
 }
 
 /** Eases a number toward its new value (balances glide instead of jumping). */
-function useTween(target, ms = 650) {
+export function useTween(target, ms = 650) {
   const [v, setV] = useState(target);
   const from = useRef(target);
   useEffect(() => {
@@ -112,7 +112,7 @@ function useTween(target, ms = 650) {
 }
 
 /** Text that briefly tints green / red when its value moves (live prices). */
-function Flash({ value, children, className = '' }) {
+export function Flash({ value, children, className = '' }) {
   const prev = useRef(value);
   const [dir, setDir] = useState(null);
   useEffect(() => {
@@ -153,7 +153,7 @@ export function SlideTabs({ items, value, onChange, variant = 'pill' }) {
   );
 }
 
-const buzz = () => { try { if (navigator.userActivation?.hasBeenActive && window.matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(4); } catch { /* */ } };
+export const buzz = () => { try { if (navigator.userActivation?.hasBeenActive && window.matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(4); } catch { /* */ } };
 
 /* ================================ small pieces ================================ */
 
@@ -171,7 +171,7 @@ export function Sparkline({ points, width = 64, height = 24, className = '' }) {
 }
 
 const signed = (v, cur) => `${v >= 0 ? '+' : '−'}${money(Math.abs(v), cur)}`;
-const pctText = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v || 0).toFixed(2)}%`;
+export const pctText = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v || 0).toFixed(2)}%`;
 const toneOf = (v) => (v >= 0 ? 'text-emerald-400' : 'text-red-400');
 
 function SectionHead({ title, note, action, onAction }) {
@@ -299,7 +299,7 @@ export function Portfolio({ chartHeight = 150 }) {
   const changePct = change != null && first ? (change / first) * 100 : null;
 
   const h = new Date().getHours();
-  const hello = `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}${user?.firstName ? `, ${user.firstName}` : ''}`;
+  const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 
   // Allocation: fiat + each coin with value, largest first, tail grouped as "Other".
   const alloc = useMemo(() => {
@@ -316,7 +316,7 @@ export function Portfolio({ chartHeight = 150 }) {
     <section className="dash-panel">
       <div className="px-5 pt-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[12px] text-neutral-400 truncate">{hello}</p>
+          <p className="tv-hello truncate">{greeting}{user?.firstName ? <>, <em>{user.firstName}</em></> : null}</p>
           <div className="flex items-center gap-1.5 shrink-0">
             <button type="button" onClick={toggleHidden} className="w-7 h-7 rounded-full flex items-center justify-center text-neutral-400 hover:text-zinc-100 hover:bg-white/5 transition" aria-label={hidden ? 'Show balances' : 'Hide balances'}>
               {hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -338,8 +338,8 @@ export function Portfolio({ chartHeight = 150 }) {
           ) : (
             <p className="text-zinc-100 leading-none tabular-nums tracking-[-0.03em]">
               <span className="text-[22px] font-light align-[6px] mr-0.5 text-neutral-400">{currencySymbol(cur)}</span>
-              <span className="text-[34px] font-light">{whole}</span>
-              <span className="text-[22px] font-light text-neutral-500">{cents}</span>
+              <span className="text-[38px] tv-balance">{whole}</span>
+              <span className="text-[22px] tv-balance text-neutral-500">{cents}</span>
             </p>
           )}
         </div>
@@ -397,12 +397,12 @@ export function ActionBar() {
     { label: 'More', icon: 'more', onClick: () => setMore(true) }
   ];
   return (
-    <nav className="dash-panel p-1.5 grid" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }} aria-label="Quick actions">
+    <nav className="tv-keys" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }} aria-label="Quick actions">
       {items.map((a) => (
         <button key={a.label} type="button" onClick={a.onClick || (() => navigate(a.to))}
-          className={`action-btn group h-[64px] rounded-[18px] flex flex-col items-center justify-center gap-1 transition active:scale-[.94] ${a.primary ? 'bg-blue-600 text-white hover:bg-blue-500 shadow-[0_10px_22px_-12px_var(--color-blue-600)]' : 'text-zinc-200 hover:bg-white/[.05]'}`}>
-          <Duo name={a.icon} size={22} soft={a.primary ? 0.28 : undefined} className="dash-act-icon" />
-          <span className={`text-[11px] font-medium ${a.primary ? 'text-white' : 'text-neutral-400'}`}>{a.label}</span>
+          className={`action-btn tv-key ${a.primary ? 'is-primary' : ''}`}>
+          <span className="tv-key-ico"><Duo name={a.icon} size={21} soft={a.primary ? 0.28 : undefined} className="dash-act-icon" /></span>
+          <span className="tv-key-label">{a.label}</span>
         </button>
       ))}
       {more && <QuickActionsSheet onClose={() => setMore(false)} />}
@@ -618,9 +618,9 @@ export function CopyTrades({ limit = 5 }) {
 
 /* ================================ markets ================================ */
 
-const STABLE = new Set(['USDT', 'USDC', 'DAI', 'FDUSD', 'TUSD', 'USDP', 'USDE', 'PYUSD']);
+export const STABLE = new Set(['USDT', 'USDC', 'DAI', 'FDUSD', 'TUSD', 'USDP', 'USDE', 'PYUSD']);
 // A market opens that coin on the Live Trade screen (chart, price and order ticket).
-const openCoin = (navigate, a) => navigate(`/trademain?symbol=${encodeURIComponent(`${a.symbol}/USDT`)}${a.icon ? `&icon=${encodeURIComponent(a.icon)}` : ''}`);
+export const openCoin = (navigate, a) => navigate(`/trademain?symbol=${encodeURIComponent(`${a.symbol}/USDT`)}${a.icon ? `&icon=${encodeURIComponent(a.icon)}` : ''}`);
 
 export function Markets({ rows = 6 }) {
   const navigate = useNavigate();

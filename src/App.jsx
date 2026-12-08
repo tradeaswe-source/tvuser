@@ -303,9 +303,9 @@ useEffect(() => {
           <UserPopupHandler onActiveChange={setPopupsActive} />
           <Navbar />
           <SideBarMobile />
-          {/* Desktop only (1024px+): a fixed sidebar, and the content shifted right of it. Phones are unchanged. */}
+          {/* Desktop only (1024px+): the inset sidebar; .tv-shell shifts the content by --sb-w. Phones are unchanged. */}
           <DesktopSidebar />
-          <div className="lg:pl-[248px]">
+          <div className="tv-shell">
           <TopNavBarMobile />
           <LimitBanner info={user?.thresholdInfo} />
           <section key={location.pathname} className="flex flex-col overflow-y-auto min-h-screen bg-neutral-900 page-enter app-main">

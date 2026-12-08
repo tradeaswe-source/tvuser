@@ -68,7 +68,7 @@ function SideBar() {
     <div className="lg:hidden fixed inset-0 z-[9998]" role="dialog" aria-modal="true" aria-label="Menu">
       <div className={`absolute inset-0 bg-black/55 backdrop-blur-[3px] ${leaving ? "drawer-fade-out" : "drawer-fade-in"}`} onClick={close} />
       <nav ref={panel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
-        className={`drawer absolute top-0 left-0 h-full w-[min(84vw,320px)] flex flex-col bg-[var(--page)] border-r border-white/[.07] shadow-2xl ${leaving ? "drawer-out" : "drawer-in"}`}>
+        className={`drawer absolute top-0 left-0 h-full w-[min(84vw,320px)] flex flex-col bg-[var(--page)] border-r border-white/[.07] shadow-2xl rounded-r-[22px] ${leaving ? "drawer-out" : "drawer-in"}`}>
         {/* Brand + close */}
         <div className="flex items-center gap-2.5 px-4 h-[60px] shrink-0">
           <BrandLogo className="w-7 h-7" />
@@ -80,7 +80,7 @@ function SideBar() {
           {/* You */}
           <Link to="/settings" className="drawer-item block dash-panel !rounded-[20px] p-3.5 mb-4" style={{ animationDelay: "40ms" }}>
             <div className="flex items-center gap-3">
-              <span className="topbar-avatar !w-11 !h-11 !text-[14px] overflow-hidden"><UserAvatar user={user} className="w-full h-full rounded-full flex items-center justify-center" /></span>
+              <span className="topbar-avatar !w-11 !h-11 !text-[14px] overflow-hidden"><UserAvatar user={user} className="w-full h-full flex items-center justify-center" /></span>
               <div className="flex-1 min-w-0">
                 <p className="text-[13px] font-semibold text-zinc-100 truncate">{name}</p>
                 <p className="text-[11px] text-neutral-500 tabular-nums">{balance?.currency ? formatMoney(balance.balance || 0, balance.currency) : ""}</p>
@@ -95,16 +95,16 @@ function SideBar() {
 
           {NAV_GROUPS.map((g, gi) => (
             <div key={gi} className={gi ? "mt-4" : ""}>
-              {g.title && <p className="drawer-item px-3 mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500" style={{ animationDelay: `${60 + i++ * 18}ms` }}>{g.title}</p>}
+              {g.title && <p className="drawer-item tv-drawer-title px-3 mb-1.5" style={{ animationDelay: `${60 + i++ * 18}ms` }}>{g.title}</p>}
               <ul>
                 {g.items.map((it) => {
                   const on = isOn(it);
                   return (
                     <li key={it.to} className="drawer-item" style={{ animationDelay: `${60 + i++ * 18}ms` }}>
                       <Link to={it.to} aria-current={on ? "page" : undefined}
-                        className={`group relative flex items-center gap-3 h-11 px-3 rounded-2xl transition-colors ${on ? "bg-white/[.07] text-zinc-100" : "text-neutral-400 hover:text-zinc-100 hover:bg-white/[.04]"}`}>
+                        className={`group relative flex items-center gap-3 h-11 px-3 rounded-[12px] transition-colors ${on ? "bg-white/[.07] text-zinc-100" : "text-neutral-400 hover:text-zinc-100 hover:bg-white/[.04]"}`}>
                         {on && <span className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-full bg-blue-500 drawer-bar" />}
-                        <span className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${on ? "bg-blue-600 text-white shadow-[0_6px_14px_-6px_var(--color-blue-600)]" : "bg-white/[.04] group-hover:bg-white/[.07]"}`}>
+                        <span className={`w-8 h-8 rounded-[9px] flex items-center justify-center transition-colors ${on ? "bg-blue-600 text-white shadow-[0_6px_14px_-6px_var(--color-blue-600)]" : "bg-white/[.04] group-hover:bg-white/[.07]"}`}>
                           <it.icon className="w-4 h-4" strokeWidth={1.9} />
                         </span>
                         <span className="text-[13px] font-medium">{it.label}</span>
@@ -119,7 +119,7 @@ function SideBar() {
 
         <div className="shrink-0 border-t border-white/[.07] p-3 space-y-2.5 pb-[calc(env(safe-area-inset-bottom)+12px)]">
           <ModeSwitch />
-          <button type="button" onClick={() => logout?.()} className="w-full h-11 rounded-2xl flex items-center justify-center gap-2 text-[13px] font-semibold text-red-400 bg-red-500/[.08] hover:bg-red-500/[.14] transition">
+          <button type="button" onClick={() => logout?.()} className="w-full h-11 rounded-[12px] flex items-center justify-center gap-2 text-[13px] font-semibold text-red-400 bg-red-500/[.08] hover:bg-red-500/[.14] transition">
             <LogOut className="w-4 h-4" />Sign out
           </button>
         </div>

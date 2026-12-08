@@ -1,0 +1,401 @@
+/* ==========================================================================
+   Dashboard, "ledger" edition (components/home/Ledger.jsx).
+   A few large sheets split by hairlines, serif section titles, small-caps
+   labels, tabular figures. Colour is spent on gain/loss and the primary action.
+   ========================================================================== */
+
+.lg-sheet {
+  position: relative;
+  background: var(--dash-panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .035) inset, 0 18px 40px -30px rgba(0, 0, 0, .55);
+}
+html:root[data-mode="light"] .lg-sheet { box-shadow: 0 1px 2px rgba(20, 18, 24, .04), 0 18px 40px -32px rgba(20, 18, 24, .25); }
+
+.lg-up { color: var(--dash-up); }
+.lg-down { color: var(--dash-down); }
+
+/* --- type ------------------------------------------------------------------ */
+.lg-label {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--fg-3);
+}
+.lg-title {
+  font-family: var(--font-display); font-weight: 600; font-size: 19px; line-height: 1; letter-spacing: -.015em;
+  color: var(--fg); display: flex; align-items: baseline; gap: 10px;
+}
+.lg-meta {
+  font-family: var(--font-ui); font-size: 11.5px; font-weight: 600; letter-spacing: 0;
+  color: var(--fg-3); font-variant-numeric: tabular-nums;
+}
+.lg-hero {
+  font-family: var(--font-display); font-weight: 600; line-height: .9; letter-spacing: -.035em; color: var(--fg);
+  font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
+}
+.lg-hero .cur { font-size: .5em; color: var(--fg-3); margin-right: .06em; vertical-align: .62em; letter-spacing: 0; }
+.lg-hero .dec { font-size: .42em; color: var(--fg-3); letter-spacing: 0; margin-left: .04em; }
+
+.lg-link {
+  display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 600;
+  color: var(--fg-3); transition: color .15s ease;
+}
+.lg-link:hover { color: var(--fg); }
+
+/* --- small controls -------------------------------------------------------- */
+.lg-icon-btn {
+  width: 24px; height: 24px; border-radius: 7px; display: inline-grid; place-items: center;
+  color: var(--fg-3); transition: background-color .15s ease, color .15s ease;
+}
+.lg-icon-btn:hover { color: var(--fg); background: color-mix(in oklab, var(--fg) 7%, transparent); }
+.lg-chip {
+  display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 7px; border-radius: 7px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--fg-2);
+  border: 1px solid var(--line); transition: border-color .15s ease;
+}
+.lg-chip:hover { border-color: var(--line-strong); }
+
+.lg-seg {
+  display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px;
+  background: color-mix(in oklab, var(--fg) 5%, transparent);
+}
+.lg-seg > button {
+  min-width: 34px; height: 26px; padding: 0 9px; border-radius: 7px; display: inline-grid; place-items: center;
+  font-size: 11.5px; font-weight: 700; color: var(--fg-3); transition: color .15s ease, background-color .2s ease;
+}
+.lg-seg > button:hover { color: var(--fg); }
+.lg-seg > button.is-on { color: var(--fg); background: var(--dash-panel); box-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 0 0 1px var(--line); }
+
+.lg-toggle {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 9px;
+  font-size: 11.5px; font-weight: 600; color: var(--fg-3); border: 1px dashed var(--line-strong);
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.lg-toggle:hover { color: var(--fg); }
+.lg-toggle.is-on { color: var(--fg); border-style: solid; background: color-mix(in oklab, var(--fg) 5%, transparent); }
+.lg-toggle-line { width: 14px; height: 0; border-top: 1.5px dashed currentColor; }
+
+/* Actions. Desktop: quiet text buttons, one solid. Phone: a row of round keys. */
+.lg-btn {
+  display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 15px; border-radius: 11px;
+  font-size: 13px; font-weight: 600; color: var(--fg); border: 1px solid var(--line-strong);
+  transition: background-color .15s ease, border-color .15s ease, transform .15s var(--tv-ease);
+}
+.lg-btn:hover { background: color-mix(in oklab, var(--fg) 6%, transparent); }
+.lg-btn:active { transform: scale(.97); }
+.lg-btn.is-primary { color: #fff; background: var(--color-blue-600); border-color: transparent; }
+.lg-btn.is-primary:hover { background: var(--color-blue-500); }
+
+.lg-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.lg-act { display: flex; flex-direction: column; align-items: center; gap: 7px; color: var(--fg-2); padding: 2px 0; }
+.lg-act-ico {
+  width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; color: var(--fg);
+  border: 1px solid var(--line-strong); transition: transform .15s var(--tv-ease), background-color .15s ease;
+}
+.lg-act:active .lg-act-ico { transform: scale(.92); }
+.lg-act.is-primary .lg-act-ico { background: var(--color-blue-600); border-color: transparent; color: #fff; }
+
+/* --- chart ----------------------------------------------------------------- */
+.lg-grid { stroke: var(--line); stroke-dasharray: 2 4; }
+.lg-axis { fill: var(--fg-4); font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; font-family: var(--font-ui); }
+.lg-cross { stroke: var(--fg-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.lg-tip {
+  position: absolute; top: 4px; width: 160px; padding: 9px 11px; border-radius: 11px; pointer-events: none; z-index: 2;
+  background: #18181b; border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .7);
+}
+.lg-tip .text-zinc-100 { color: #f4f4f5 !important; }
+
+/* --- stats strip ----------------------------------------------------------- */
+.lg-stats { display: grid; margin-top: 8px; border-top: 1px solid var(--line); }
+.lg-stat { padding: 16px 20px 18px; min-width: 0; }
+.lg-stats.grid-cols-4 .lg-stat { padding: 18px 28px 22px; }
+.lg-stats.grid-cols-4 .lg-stat + .lg-stat { border-left: 1px solid var(--line); }
+.lg-stats.grid-cols-2 .lg-stat:nth-child(even) { border-left: 1px solid var(--line); }
+.lg-stats.grid-cols-2 .lg-stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+
+/* --- tables ---------------------------------------------------------------- */
+.lg-tr { display: grid; align-items: center; gap: 14px; }
+.lg-cols-desk { grid-template-columns: minmax(170px, 1.7fr) 1fr .8fr 72px 1fr 1fr 118px; }
+.lg-cols-mob { grid-template-columns: minmax(0, 1fr) auto; }
+.lg-th { padding: 0 10px 10px; border-bottom: 1px solid var(--line); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-4); }
+.lg-row { padding: 11px 10px; border-radius: 12px; transition: background-color .15s ease; }
+li + li > .lg-row { box-shadow: 0 -1px 0 var(--line); }
+.lg-row:hover { background: color-mix(in oklab, var(--fg) 4%, transparent); box-shadow: none; }
+.lg-row:hover + *, li:hover + li > .lg-row { box-shadow: none; }
+
+.lg-weight { flex: 1; height: 4px; border-radius: 99px; background: color-mix(in oklab, var(--fg) 8%, transparent); overflow: hidden; }
+.lg-weight > span { display: block; height: 100%; border-radius: inherit; background: var(--color-blue-500); }
+.lg-buy {
+  display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 8px;
+  font-size: 11.5px; font-weight: 700; color: var(--color-blue-400); background: color-mix(in oklab, var(--color-blue-500) 12%, transparent);
+}
+
+/* --- allocation ------------------------------------------------------------ */
+.lg-alloc { display: flex; gap: 3px; height: 12px; }
+.lg-alloc > span { border-radius: 3px; min-width: 4px; }
+.lg-alloc.is-empty > span { background: repeating-linear-gradient(-45deg, var(--line) 0 4px, transparent 4px 8px); border: 1px solid var(--line); }
+
+/* --- needs attention ------------------------------------------------------- */
+.lg-attn { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; transition: background-color .15s ease; }
+.lg-attn:hover { background: color-mix(in oklab, var(--fg) 4%, transparent); }
+.lg-attn-ico {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none;
+  color: var(--color-amber-400, #fbbf24); background: color-mix(in oklab, #f59e0b 13%, transparent);
+}
+html:root[data-mode="light"] .lg-attn-ico { color: #b45309; }
+
+/* --- heat map -------------------------------------------------------------- */
+.lg-heat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 74px; gap: 4px; }
+.lg-heat .lg-tile.is-lead { grid-column: span 2; grid-row: span 2; }
+.lg-heat.is-desk { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 76px; }
+.lg-heat.is-desk .lg-tile:nth-child(2) { grid-column: span 2; }
+.lg-tile {
+  display: flex; flex-direction: column; align-items: flex-start; padding: 10px 11px; border-radius: 10px; min-width: 0; text-align: left;
+  background: color-mix(in oklab, var(--tint) var(--k), var(--dash-panel));
+  border: 1px solid color-mix(in oklab, var(--tint) calc(var(--k) * .6), transparent);
+  transition: transform .15s var(--tv-ease), filter .15s ease;
+}
+.lg-tile:hover { filter: brightness(1.12); }
+.lg-tile:active { transform: scale(.98); }
+.lg-tile-sym { font-size: 12px; font-weight: 700; color: var(--fg); }
+.lg-tile-pct { display: block; font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: var(--fg); font-variant-numeric: tabular-nums; }
+.lg-tile-price { display: block; font-size: 10.5px; font-weight: 600; color: var(--fg-2); font-variant-numeric: tabular-nums; opacity: .8; }
+.lg-tile.is-lead { padding: 16px; }
+.lg-tile.is-lead .lg-tile-sym { font-size: 14px; }
+.lg-tile.is-lead .lg-tile-pct { font-family: var(--font-display); font-weight: 600; font-size: 40px; line-height: 1; letter-spacing: -.03em; }
+.lg-tile.is-lead .lg-tile-price { font-size: 12.5px; margin-top: 4px; }
+
+/* --- activity timeline ----------------------------------------------------- */
+.lg-timeline { position: relative; }
+.lg-timeline::before { content: ""; position: absolute; left: 11px; top: 12px; bottom: 12px; width: 1px; background: var(--line); }
+.lg-timeline > li { position: relative; display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+.lg-dot {
+  position: relative; z-index: 1; width: 23px; height: 23px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--dash-panel); border: 1px solid var(--line-strong); color: var(--fg-3);
+}
+.lg-timeline > li.is-in .lg-dot { color: var(--dash-up); border-color: color-mix(in oklab, var(--dash-up) 45%, transparent); }
+.lg-status {
+  margin-left: 6px; padding: 1px 6px; border-radius: 5px; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+.lg-status.is-wait { color: #f59e0b; background: color-mix(in oklab, #f59e0b 13%, transparent); }
+.lg-status.is-bad { color: var(--dash-down); background: color-mix(in oklab, var(--dash-down) 12%, transparent); }
+.lg-empty { padding: 18px; border-radius: 12px; border: 1px dashed var(--line-strong); }
+
+/* --- page ------------------------------------------------------------------ */
+.lg-section { display: flex; align-items: baseline; gap: 14px; padding: 18px 4px 2px; }
+.lg-section::after { content: ""; flex: 1; height: 1px; background: var(--line); transform: translateY(-4px); }
+.lg-section > span { font-family: var(--font-display); font-weight: 600; font-size: 24px; letter-spacing: -.02em; line-height: 1; color: var(--fg); }
+.lg-section > em { font-family: var(--font-display); font-style: normal; font-weight: 500; font-size: 24px; line-height: 1; color: var(--fg-3); }
+
+@media (prefers-reduced-motion: reduce) { .lg-btn, .lg-act-ico, .lg-tile { transition: none; } }
+
+/* ==========================================================================
+   Welcome hero, balance cards, carousel, glow cards, donut
+   ========================================================================== */
+
+/* --- welcome hero ---------------------------------------------------------- */
+.lg-welcome {
+  position: relative; overflow: hidden; border-radius: 22px; padding: 20px 20px 22px;
+  background: linear-gradient(135deg, color-mix(in oklab, var(--color-blue-500) 9%, var(--dash-panel)) 0%, var(--dash-panel) 55%);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 48px -32px rgba(0, 0, 0, .55), 0 2px 8px -4px rgba(0, 0, 0, .3);
+}
+.lg-welcome.is-desk { padding: 26px 32px; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.lg-welcome-glow {
+  position: absolute; top: -90px; right: 8%; width: 300px; height: 300px; border-radius: 50%; pointer-events: none;
+  background: var(--color-blue-500); opacity: .16; filter: blur(70px);
+}
+.lg-hero-art {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 62%; height: 100%; pointer-events: none; opacity: .9;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 55%); mask-image: linear-gradient(to right, transparent, #000 55%);
+}
+.lg-welcome:not(.is-desk) .lg-hero-art { width: 100%; opacity: .35; }
+.lg-hero-grid { stroke: var(--line); stroke-dasharray: 2 6; }
+.lg-hero-art g line { stroke-width: 1.4; }
+.lg-hero-art g.is-up rect { fill: color-mix(in oklab, var(--color-blue-500) 55%, transparent); }
+.lg-hero-art g.is-up line { stroke: color-mix(in oklab, var(--color-blue-500) 55%, transparent); }
+.lg-hero-art g.is-down rect { fill: color-mix(in oklab, var(--fg) 12%, transparent); }
+.lg-hero-art g.is-down line { stroke: color-mix(in oklab, var(--fg) 14%, transparent); }
+.lg-hero-trend { fill: none; stroke: var(--color-blue-400); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px var(--color-blue-500)); }
+.lg-welcome-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; font-weight: 500; color: var(--fg-3); }
+.lg-welcome-title {
+  margin-top: 8px; font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.08; letter-spacing: -.025em; color: var(--fg);
+}
+.lg-welcome.is-desk .lg-welcome-title { font-size: 34px; margin-top: 8px; }
+.lg-welcome-title em { font-style: normal; color: var(--color-blue-400); }
+.lg-welcome-hide {
+  position: absolute; top: 18px; right: 18px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 13px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--fg-2);
+  border: 1px solid var(--line-strong); background: color-mix(in oklab, var(--page) 45%, transparent); backdrop-filter: blur(8px);
+  transition: color .15s ease, border-color .15s ease;
+}
+.lg-welcome-hide:hover { color: var(--fg); border-color: var(--color-blue-500); }
+.lg-welcome .lg-btn:not(.is-primary) { background: color-mix(in oklab, var(--page) 40%, transparent); backdrop-filter: blur(6px); }
+
+/* --- balance cards --------------------------------------------------------- */
+.lg-deck { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 1280px) { .lg-deck { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.lg-card {
+  position: relative; overflow: hidden; height: 100%; min-height: 168px; padding: 18px 18px 16px; border-radius: 18px; cursor: default;
+  background: var(--dash-panel); border: 1px solid var(--line);
+  box-shadow: 0 24px 48px -32px rgba(0, 0, 0, .55), 0 2px 8px -4px rgba(0, 0, 0, .3);
+  transition: transform .4s cubic-bezier(.16, 1, .3, 1), box-shadow .4s ease, border-color .35s ease;
+}
+.lg-card[role="link"] { cursor: pointer; }
+.lg-deck .lg-card:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--color-blue-500) 38%, var(--line));
+  box-shadow: 0 26px 50px -26px color-mix(in oklab, var(--color-blue-500) 45%, transparent), 0 4px 14px -4px rgba(0, 0, 0, .35); }
+.lg-card:hover .lg-card-ico { transform: rotate(-8deg) scale(1.1); }
+.lg-card-label { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); }
+.lg-card-ico {
+  width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; color: var(--color-blue-400);
+  background: color-mix(in oklab, var(--color-blue-500) 12%, transparent); transition: transform .4s cubic-bezier(.16, 1, .3, 1);
+}
+.lg-card-value {
+  position: relative; margin-top: 14px; font-family: var(--font-display); font-weight: 600; font-size: 27px; line-height: 1;
+  letter-spacing: -.025em; color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.lg-card-value.is-big { font-size: 34px; }
+.lg-card-value .cur { font-size: .58em; opacity: .7; margin-right: 2px; vertical-align: .32em; }
+.lg-card-value .dec { font-size: .55em; opacity: .6; }
+.lg-card-spark { position: absolute; right: 10px; bottom: 12px; width: 96px; height: 34px; opacity: .55; pointer-events: none; }
+.lg-spark-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lg-spark 1.4s cubic-bezier(.16, 1, .3, 1) .35s forwards; }
+@keyframes lg-spark { to { stroke-dashoffset: 0; } }
+
+.lg-pill { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lg-pill.is-up { color: var(--dash-up); background: color-mix(in oklab, var(--dash-up) 13%, transparent); }
+.lg-pill.is-down { color: var(--dash-down); background: color-mix(in oklab, var(--dash-down) 13%, transparent); }
+.lg-pill.is-muted { color: var(--fg-3); background: color-mix(in oklab, var(--fg) 6%, transparent); font-weight: 600; }
+.lg-pill.is-light { color: #fff; background: rgba(255, 255, 255, .16); }
+
+/* The total: the one card that glows. */
+.lg-card.is-primary {
+  color: #fff; border-color: rgba(255, 255, 255, .22);
+  background: linear-gradient(150deg, var(--color-blue-400) 0%, var(--color-blue-600) 52%, var(--color-blue-800) 100%);
+  animation: lg-primary-glow 3.6s ease-in-out infinite;
+}
+@keyframes lg-primary-glow {
+  0%, 100% { box-shadow: 0 26px 60px -24px color-mix(in oklab, var(--color-blue-500) 70%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+  50% { box-shadow: 0 32px 76px -20px color-mix(in oklab, var(--color-blue-400) 85%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+}
+.lg-card.is-primary .lg-card-label { color: rgba(255, 255, 255, .78); }
+.lg-card.is-primary .lg-card-value { color: #fff; }
+.lg-card.is-primary .lg-card-value .cur, .lg-card.is-primary .lg-card-value .dec { opacity: .75; }
+.lg-card.is-primary .lg-card-spark { opacity: .7; }
+.lg-card-shimmer {
+  position: absolute; inset: 0; pointer-events: none; background-size: 240% 100%;
+  background-image: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .2) 48%, transparent 66%);
+  animation: lg-shimmer 5.5s ease-in-out infinite;
+}
+@keyframes lg-shimmer { 0% { background-position: 140% 0; } 50%, 100% { background-position: -40% 0; } }
+.lg-card-orb {
+  position: absolute; top: -34%; right: -18%; width: 62%; height: 92%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, .26), transparent 70%); animation: lg-orb 4.8s ease-in-out infinite;
+}
+@keyframes lg-orb { 0%, 100% { transform: translate(0, 0) scale(1); opacity: .7; } 50% { transform: translate(-6%, 6%) scale(1.12); opacity: 1; } }
+.lg-card-mini {
+  height: 26px; width: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; background: rgba(255, 255, 255, .15); transition: background-color .15s ease;
+}
+.lg-card-mini:hover { background: rgba(255, 255, 255, .25); }
+
+/* --- phone carousel -------------------------------------------------------- */
+.lg-carousel { position: relative; }
+.lg-carousel-stage { position: relative; height: 196px; perspective: 1200px; overflow: hidden; overflow: clip; margin: 0 -14px; }
+.lg-carousel-card {
+  position: absolute; top: 4px; bottom: 26px; left: 50%; width: min(290px, 80vw);
+  transition: transform .7s cubic-bezier(.16, 1, .3, 1), opacity .7s ease;
+}
+.lg-carousel-card .lg-card { min-height: 0; }
+.lg-carousel-arrow {
+  position: absolute; top: 46%; z-index: 20; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--fg-2); background: color-mix(in oklab, var(--page) 70%, transparent); border: 1px solid var(--line); backdrop-filter: blur(6px);
+}
+.lg-carousel-arrow.is-left { left: 8px; animation: lg-nudge-l 1.8s ease-in-out infinite; }
+.lg-carousel-arrow.is-right { right: 8px; animation: lg-nudge-r 1.8s ease-in-out infinite; }
+@keyframes lg-nudge-l { 0%, 100% { transform: translate(0, -50%); } 50% { transform: translate(-3px, -50%); } }
+@keyframes lg-nudge-r { 0%, 100% { transform: translate(0, -50%); } 50% { transform: translate(3px, -50%); } }
+.lg-dot-nav { width: 6px; height: 6px; border-radius: 999px; background: var(--line-strong); transition: width .3s ease, background-color .3s ease; }
+.lg-dot-nav.is-on { width: 20px; background: var(--color-blue-500); }
+
+/* --- glow cards (performance, allocation) ---------------------------------- */
+.lg-glow { overflow: hidden; background: linear-gradient(180deg, color-mix(in oklab, var(--fg) 3%, var(--dash-panel)) 0%, var(--dash-panel) 65%); }
+.lg-glow::after {
+  content: ""; position: absolute; left: 8%; right: 8%; bottom: -48%; height: 72%; pointer-events: none;
+  background: radial-gradient(ellipse at center, color-mix(in oklab, var(--color-blue-500) 42%, transparent), transparent 72%); filter: blur(40px);
+}
+.lg-glow > * { position: relative; z-index: 1; }
+html:root[data-mode="light"] .lg-glow::after { opacity: .45; }
+.lg-big-pct { font-family: var(--font-display); font-weight: 600; font-size: 46px; line-height: 1; letter-spacing: -.035em; color: var(--fg); font-variant-numeric: tabular-nums; }
+.lg-big-pct.is-sm { font-size: 36px; }
+.lg-big-arrow { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
+.lg-big-arrow.is-up { color: var(--dash-up); background: color-mix(in oklab, var(--dash-up) 14%, transparent); filter: drop-shadow(0 0 10px color-mix(in oklab, var(--dash-up) 50%, transparent)); }
+.lg-big-arrow.is-down { color: var(--dash-down); background: color-mix(in oklab, var(--dash-down) 14%, transparent); }
+
+.lg-donut { transform: rotate(-90deg); overflow: visible; }
+.lg-donut circle { transition: stroke-dasharray 1s cubic-bezier(.16, 1, .3, 1); filter: drop-shadow(0 0 3px color-mix(in oklab, var(--color-blue-500) 35%, transparent)); }
+.lg-donut-total { margin-top: 2px; font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: -.02em; color: var(--fg); font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-card.is-primary, .lg-card-shimmer, .lg-card-orb, .lg-carousel-arrow, .lg-spark-draw { animation: none !important; }
+  .lg-spark-draw { stroke-dashoffset: 0; }
+  .lg-carousel-card, .lg-card { transition: none; }
+}
+
+/* ==========================================================================
+   Account alerts: a deck of breathing banners (components/home/Alerts.jsx)
+   ========================================================================== */
+.al-stack { position: relative; }
+.al-stack.has-backs { padding-bottom: calc(var(--backs) * 9px); }
+.al-layer { transition: transform .55s cubic-bezier(.16, 1, .3, 1), opacity .45s ease, filter .45s ease; }
+.al-layer.is-front { position: relative; }
+.al-layer.is-back {
+  position: absolute; left: 0; right: 0; top: 0; cursor: pointer; opacity: .55; filter: saturate(.7);
+  transform: translateY(calc(var(--rank) * 9px)) scale(calc(1 - var(--rank) * .04));
+}
+.al-layer.is-back:hover { opacity: .75; }
+.al-layer.is-back .al-btn { pointer-events: none; }
+
+.al-banner {
+  --al: 240, 68, 68; --al-a: #ff5a5a; --al-b: #e02424;
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; border-radius: 18px;
+  border: 1px solid rgba(var(--al), .45);
+  background: linear-gradient(135deg, rgba(var(--al), .2), rgba(var(--al), .05) 55%, rgba(var(--al), .18)), var(--dash-panel);
+  animation: al-breathe 3.4s ease-in-out infinite;
+}
+.al-banner[data-tone="warning"] { --al: 245, 158, 11; --al-a: #fbbf24; --al-b: #d97706; }
+.al-banner[data-tone="info"] { --al: 56, 152, 236; --al-a: #60a5fa; --al-b: #2563eb; }
+.al-banner::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; animation: al-glow 3.4s ease-in-out infinite; }
+.al-banner::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; background-size: 220% 100%;
+  background-image: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .09) 50%, transparent 65%);
+  animation: al-sheen 3.4s ease-in-out infinite;
+}
+.al-banner[data-phase="b"], .al-banner[data-phase="b"]::before, .al-banner[data-phase="b"]::after, .al-banner[data-phase="b"] .al-icon { animation-delay: -1.7s; }
+.al-icon {
+  position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center;
+  color: rgb(var(--al)); background: rgba(var(--al), .17); animation: al-bounce 1.4s cubic-bezier(.34, 1.56, .64, 1) infinite;
+}
+.al-banner > span { position: relative; z-index: 1; }
+.al-btn {
+  position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px;
+  border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, var(--al-a), var(--al-b)); box-shadow: 0 8px 22px -8px rgba(var(--al), .9);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.al-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 26px -8px rgba(var(--al), 1); }
+html:root[data-mode="light"] .al-banner { background: linear-gradient(135deg, rgba(var(--al), .14), rgba(var(--al), .04) 55%, rgba(var(--al), .12)), #fff; }
+@keyframes al-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.01); } }
+@keyframes al-glow {
+  0%, 100% { box-shadow: 0 0 12px 0 rgba(var(--al), .18), inset 0 0 18px rgba(var(--al), .08); }
+  50% { box-shadow: 0 0 36px 4px rgba(var(--al), .5), inset 0 0 26px rgba(var(--al), .22); }
+}
+@keyframes al-sheen { 0% { background-position: 140% 0; } 50%, 100% { background-position: -40% 0; } }
+@keyframes al-bounce { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-5px); } 60% { transform: translateY(-2px); } }
+@media (max-width: 640px) {
+  .al-banner { padding: 10px 12px; gap: 10px; border-radius: 16px; }
+  .al-icon { width: 32px; height: 32px; border-radius: 10px; }
+  .al-icon svg { width: 16px; height: 16px; }
+  .al-btn { height: 30px; padding: 0 12px; font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .al-banner, .al-banner::before, .al-banner::after, .al-icon { animation: none; } }

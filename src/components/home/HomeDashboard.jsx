@@ -1,52 +1,62 @@
 "use client";
 import React from "react";
 
-import { Portfolio, ActionBar, Assets, Markets, Activity, CopyTrades } from "./Dash";
-import MarketOverview from "./MarketOverview";
+import { CopyTrades } from "./Dash";
 import TradingChart from "./TradingChart";
 import { useDesktop, DesktopPositions } from "../desktop/DashboardExtras";
+import { Welcome, BalanceDeck, MoneyKeys, Performance, Holdings, Allocation, Movers, Timeline, useActivity } from "./Ledger";
+import { AlertStack, useAccountAlerts } from "./Alerts";
 
-const Label = ({ children }) => <p className="px-1 pt-2 text-[10px] font-medium uppercase tracking-[0.1em] text-neutral-500">{children}</p>;
+// Section break: heading with a hairline running out to the right ("Markets", "Trade").
+const Section = ({ children }) => <p className="lg-section"><span>{children}</span></p>;
 
-// Every block shows live data: wallets, Binance prices and history, the ledger, positions.
+// Essentials first, before any scrolling: alerts (one compact deck), hello + money actions,
+// then the balance cards. Then how it's moving and how it's split, what you own and what
+// happened, the market, and trading.
 function HomeDashboard() {
   const desktop = useDesktop();
+  const activity = useActivity(8);
+  const alerts = useAccountAlerts(activity);
+  const twoCol = "grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_360px] gap-4 items-start";
 
   if (desktop) {
     return (
-      <section className="w-full max-w-[1280px] mx-auto px-6 py-6 pb-10 text-white">
-        <div className="flex gap-4 items-start">
-          <div className="flex-1 min-w-0 space-y-4">
-            <Portfolio chartHeight={230} />
-            <div className="grid grid-cols-2 gap-4 items-start">
-              <Assets limit={6} />
-              <Markets rows={7} />
-            </div>
-            <Label>Trade</Label>
-            <TradingChart />
-            <DesktopPositions />
-            <CopyTrades limit={6} />
-          </div>
-          <div className="w-[340px] xl:w-[360px] shrink-0 space-y-4 lg:sticky lg:top-[84px]">
-            <ActionBar />
-            <Activity limit={7} />
-            <MarketOverview />
-          </div>
+      <section className="w-full max-w-[1320px] mx-auto px-8 pt-3 pb-14 text-white space-y-4">
+        <AlertStack alerts={alerts} />
+        <Welcome desktop />
+        <BalanceDeck desktop />
+        <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_360px] gap-4 items-stretch">
+          <Performance desktop />
+          <Allocation />
         </div>
+        <div className={twoCol}>
+          <Holdings desktop />
+          <Timeline activity={activity} />
+        </div>
+        <Section>Markets</Section>
+        <Movers desktop />
+        <Section>Trade</Section>
+        <TradingChart />
+        <DesktopPositions />
+        <CopyTrades limit={6} />
       </section>
     );
   }
 
   return (
-    <section className="overflow-x-hidden px-4 sm:px-5 pb-35 pt-3 sm:pt-5 mx-auto w-full max-w-[440px] md:max-w-[640px] text-white">
-      <div className="space-y-3 w-full">
-        <Portfolio />
-        <ActionBar />
-        <Assets limit={4} />
-        <Markets />
-        <Activity limit={5} />
-        <Label>Trade</Label>
-        <MarketOverview />
+    <section className="overflow-x-hidden px-3.5 sm:px-5 pb-35 pt-2 sm:pt-4 mx-auto w-full max-w-[440px] md:max-w-[640px] text-white">
+      <div className="space-y-4 w-full">
+        <AlertStack alerts={alerts} />
+        <Welcome />
+        <BalanceDeck />
+        <MoneyKeys />
+        <Performance />
+        <Holdings limit={5} />
+        <Allocation />
+        <Section>Markets</Section>
+        <Movers />
+        <Timeline activity={activity} />
+        <Section>Trade</Section>
         <TradingChart />
         <CopyTrades limit={4} />
       </div>

@@ -71,24 +71,34 @@ export function useAction() {
  *   primary action: blue-600 pill
  */
 
+/** Faint rising line + dots behind page headers, fading in from the right. */
+function PageArt() {
+  return (
+    <svg className="pg-head-art" viewBox="0 0 320 90" preserveAspectRatio="xMaxYMid slice" aria-hidden>
+      <path d="M0,78 C40,74 60,60 96,62 S150,40 186,44 S250,18 320,10" className="pg-head-line" />
+      <path d="M0,78 C40,74 60,60 96,62 S150,40 186,44 S250,18 320,10 L320,90 L0,90 Z" className="pg-head-area" />
+      {[[96, 62], [186, 44], [262, 22]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="3" className="pg-head-dot" />)}
+    </svg>
+  );
+}
+
 /** Page shell. Phones keep the compact header; larger screens only widen and scale up (CSS only). */
 export function Page({ title, subtitle, icon: Icon, actions, children }) {
   return (
     <div className="w-full max-w-5xl lg:max-w-[1280px] mx-auto px-4 sm:px-5 lg:px-6 pt-4 lg:pt-6 pb-35 lg:pb-10 text-zinc-100">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4 lg:mb-5">
-        <div className="flex items-center gap-3 min-w-0">
-          {Icon && (
-            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-blue-600/12 text-blue-400 border border-blue-500/15 shrink-0">
-              <Icon className="w-[18px] h-[18px]" strokeWidth={1.9} />
+      <header className="pg-head mb-4 lg:mb-5">
+        <PageArt />
+        <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3.5 min-w-0">
+            {Icon && <div className="pg-head-ico"><Icon className="w-5 h-5" strokeWidth={1.9} /></div>}
+            <div className="min-w-0">
+              <h1 className="pg-head-title">{title}</h1>
+              {subtitle && <p className="pg-head-sub">{subtitle}</p>}
             </div>
-          )}
-          <div className="min-w-0">
-            <h1 className="text-[17px] font-semibold tracking-[-0.02em] leading-tight">{title}</h1>
-            {subtitle && <p className="text-[11px] text-neutral-500 mt-0.5">{subtitle}</p>}
           </div>
+          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-      </div>
+      </header>
       {children}
     </div>
   );
@@ -99,7 +109,7 @@ export function Panel({ title, action, className = '', children }) {
     <section className={`dash-panel p-4 ${className}`}>
       {(title || action) && (
         <div className="flex items-center justify-between mb-3 gap-2">
-          {title && <h2 className="text-[13px] font-semibold tracking-[-0.01em]">{title}</h2>}
+          {title && <h2 className="pg-panel-title">{title}</h2>}
           {action}
         </div>
       )}
@@ -111,10 +121,11 @@ export function Panel({ title, action, className = '', children }) {
 export function Stat({ label, value, hint, tone }) {
   const color = tone === 'up' ? 'text-emerald-400' : tone === 'down' ? 'text-red-400' : 'text-zinc-100';
   return (
-    <div className="dash-panel !rounded-[18px] px-4 py-3">
-      <p className="text-[11px] text-neutral-500">{label}</p>
-      <p className={`text-[15px] font-medium tracking-[-0.02em] mt-1 tabular-nums ${color}`}>{value}</p>
-      {hint && <p className="text-[10px] text-neutral-500 mt-0.5">{hint}</p>}
+    <div className="pg-stat dash-panel">
+      <svg className="pg-stat-line" viewBox="0 0 70 24" aria-hidden><path d={tone === 'down' ? 'M0,6 C14,8 22,14 34,13 S54,20 70,21' : 'M0,20 C14,18 22,12 34,13 S54,5 70,3'} /></svg>
+      <p className="pg-stat-label">{label}</p>
+      <p className={`pg-stat-value ${color}`}>{value}</p>
+      {hint && <p className="text-[10.5px] text-neutral-500 mt-1">{hint}</p>}
     </div>
   );
 }

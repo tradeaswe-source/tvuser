@@ -1,6 +1,8 @@
-// Desktop-only navigation (1024px and wider). Phones never render it: the whole
-// component is `hidden lg:flex`, and the phone keeps its bottom nav and drawer.
+// Desktop-only navigation (1024px and wider). Phones never see it: `.tv-side` only
+// displays from 1024px (identity.css), and the phone keeps its tab bar and drawer.
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { ChevronsLeft } from "lucide-react";
 import {
   LayoutDashboard, Gem, TrendingUp, Bot, Users, Cpu, PieChart, Building2, Layers,
   ArrowDownToLine, ArrowUpFromLine, History, Snowflake, CreditCard, Wallet, Trophy,
@@ -57,33 +59,48 @@ export const NAV_GROUPS = [
   ] },
 ];
 
+// The sidebar can fold into a 72px icon rail; the choice is remembered on this device.
+// The page content follows through the --sb-w variable (see identity.css → .tv-shell).
+const FOLD_KEY = "tv:sidebar-folded";
+const readFolded = () => { try { return localStorage.getItem(FOLD_KEY) === "1"; } catch { return false; } };
+
 export default function DesktopSidebar() {
   const { pathname } = useLocation();
   const { user, logout } = useUserAuth();
+  const [folded, setFolded] = useState(readFolded);
   const isOn = (it) => pathname === it.to || pathname.startsWith(`${it.to}/`) || (it.also || []).some((p) => pathname.startsWith(p));
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.email || "";
 
-  return (
-    <aside className="hidden lg:flex fixed inset-y-0 left-0 z-[900] w-[248px] flex-col bg-[var(--page)] border-r border-white/5 text-zinc-100">
-      <Link to="/dashboard" className="flex items-center gap-2.5 px-5 h-[68px] shrink-0">
-        <BrandLogo className="w-8 h-8" />
-      </Link>
+  useEffect(() => {
+    document.documentElement.style.setProperty("--sb-w", folded ? "96px" : "268px");
+    try { localStorage.setItem(FOLD_KEY, folded ? "1" : "0"); } catch { /* private mode */ }
+  }, [folded]);
 
-      <nav className="flex-1 overflow-y-auto px-3 pb-4 [scrollbar-width:thin]">
+  return (
+    <aside className={`tv-side ${folded ? "is-folded" : ""}`} aria-label="Main navigation">
+      <div className="tv-side-head">
+        <Link to="/dashboard" className="tv-side-brand flex items-center min-w-0 transition-opacity" aria-label="Home">
+          <BrandLogo className="w-8 h-8" />
+        </Link>
+        <button type="button" data-no-busy onClick={() => setFolded((v) => !v)} className="tv-side-fold"
+          aria-label={folded ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!folded} title={folded ? "Expand" : "Collapse"}>
+          <ChevronsLeft className="w-4 h-4" />
+        </button>
+      </div>
+
+      <nav className="tv-side-nav">
         {NAV_GROUPS.map((g, gi) => (
-          <div key={gi} className={gi ? "mt-5" : "mt-1"}>
-            {g.title && <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500">{g.title}</p>}
+          <div key={gi}>
+            {g.title ? <p className="tv-side-title">{g.title}</p> : <div className="h-1" />}
             <ul className="space-y-0.5">
               {g.items.map((it) => {
                 const on = isOn(it);
                 return (
                   <li key={it.to}>
-                    <Link
-                      to={it.to}
-                      className={`flex items-center gap-3 h-9 px-3 rounded-xl text-[13px] transition-colors ${on ? "bg-blue-600/15 text-white font-medium" : "text-neutral-400 hover:text-zinc-100 hover:bg-white/5"}`}
-                    >
-                      <it.icon className={`w-[17px] h-[17px] shrink-0 ${on ? "text-blue-400" : ""}`} strokeWidth={1.9} />
-                      <span className="truncate">{it.label}</span>
+                    <Link to={it.to} aria-current={on ? "page" : undefined} data-tip={it.label}
+                      className={`tv-side-link tv-tip ${on ? "is-on" : ""}`}>
+                      <span className="tv-side-ico"><it.icon className="w-[15px] h-[15px]" strokeWidth={1.9} /></span>
+                      <span className="tv-side-label">{it.label}</span>
                     </Link>
                   </li>
                 );
@@ -93,14 +110,16 @@ export default function DesktopSidebar() {
         ))}
       </nav>
 
-      <div className="shrink-0 border-t border-white/5 p-3">
-        <div className="flex items-center gap-3 px-2 py-2">
-          <UserAvatar user={user} className="w-8 h-8 rounded-full shrink-0" initialsClassName="bg-blue-600/20 text-blue-300 flex items-center justify-center text-xs font-semibold" />
-          <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-medium truncate">{name || "Your account"}</p>
-            {user?.email && name !== user.email && <p className="text-[11px] text-neutral-500 truncate">{user.email}</p>}
-          </div>
-          <button type="button" onClick={() => logout?.()} className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/5" aria-label="Log out" title="Log out">
+      <div className="tv-side-foot">
+        <div className="tv-side-me">
+          <Link to="/settings" className="tv-tip shrink-0" data-tip={name || "Your account"} aria-label="Your profile">
+            <UserAvatar user={user} className="w-9 h-9 tv-squircle shrink-0" initialsClassName="bg-blue-600/20 text-blue-300 flex items-center justify-center text-xs font-semibold" />
+          </Link>
+          <Link to="/settings" className="tv-side-meta min-w-0 flex-1">
+            <p className="text-[13px] font-semibold truncate">{name || "Your account"}</p>
+            <p className="text-[11px] text-neutral-500 truncate">{user?.accountTypeName || (user?.email && name !== user.email ? user.email : "View profile")}</p>
+          </Link>
+          <button type="button" onClick={() => logout?.()} className="tv-side-out w-8 h-8 rounded-[9px] flex items-center justify-center text-neutral-400 hover:text-red-400 hover:bg-red-500/10 transition" aria-label="Log out" title="Log out">
             <LogOut className="w-4 h-4" />
           </button>
         </div>
