@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  ArrowDownToLine, ArrowUpFromLine, Bot, Copy, Coins, Building2,
+  ArrowDownToLine, ArrowUpFromLine, Bot, Copy, Coins,
   LineChart, Cpu, CreditCard, Lock, Wallet, X, PieChart, Trophy, ArrowLeftRight, History, Plus
 } from "lucide-react";
 import "./Navbar.css";
@@ -27,7 +27,6 @@ const ACTIONS = [
   { to: "/copytrade", label: "Copy", icon: Copy, tone: "blue" },
   { to: "/staking", label: "Stake", icon: Coins, tone: "amber" },
   { to: "/invest", label: "Stocks", icon: LineChart, tone: "emerald" },
-  { to: "/real-estate", label: "Real estate", icon: Building2, tone: "rose" },
   { to: "/mining", label: "Mining", icon: Cpu, tone: "amber" },
   { to: "/cards", label: "Cards", icon: CreditCard, tone: "violet" },
   { to: "/rewards", label: "Rewards", icon: Trophy, tone: "amber" },

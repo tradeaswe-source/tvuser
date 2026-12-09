@@ -1,5 +1,5 @@
 // Shared building blocks for the cold storage, cards, wallet, investing,
-// staking and real-estate pages. Matches the app's dark + pink/blue gradient look.
+// staking pages. Matches the app's dark + pink/blue gradient look.
 import { useCallback, useEffect, useState } from 'react';
 import { X, Loader2, CircleHelp } from 'lucide-react';
 import { toast } from '../../lib/toast';

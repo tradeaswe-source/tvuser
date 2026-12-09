@@ -1,7 +1,7 @@
 // Account-limit warning + live notification banner, both using FloatingNotice.
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { AlertTriangle, Gauge, Info, ArrowRight, X, Bell, ShieldAlert, ArrowDownLeft, ArrowUpRight, Users, Layers, Building2, CreditCard, Mail, Sparkles, Hexagon } from 'lucide-react';
+import { AlertTriangle, Gauge, Info, ArrowRight, X, Bell, ShieldAlert, ArrowDownLeft, ArrowUpRight, Users, Layers, CreditCard, Mail, Sparkles } from 'lucide-react';
 import FloatingNotice, { NoticePill } from './FloatingNotice';
 import { useNotificationStore } from '../../context/NotificationContext';
 
@@ -30,7 +30,7 @@ export function AccountLimitNotice({ info }) {
 
   const pct = Math.round(info.usagePercent || 0);
   const copy = {
-    exhausted: { tone: 'critical', icon: AlertTriangle, title: 'Account limit reached', message: 'Upgrade your account to keep depositing and withdrawing.' },
+    exhausted: { tone: 'critical', icon: AlertTriangle, title: 'Account limit reached', message: 'Withdrawals are paused until you upgrade. You can still deposit at any time.' },
     warning: { tone: 'warning', icon: Gauge, title: `You've used ${pct}% of your account limit`, message: 'Upgrade soon to avoid interruptions to deposits and withdrawals.' },
     near: { tone: 'info', icon: Info, title: `You've used ${pct}% of your account limit`, message: 'Upgrading raises your limit and unlocks more features.' }
   }[level];
@@ -68,7 +68,7 @@ export function LimitBanner({ info }) {
   if (!level || hidden || pathname.startsWith('/accountupgrade')) return null;
   const pct = Math.min(100, Math.round(info.usagePercent || 0));
   const copy = {
-    exhausted: { icon: AlertTriangle, title: 'Account limit reached', text: 'Deposits and withdrawals are paused until you upgrade.' },
+    exhausted: { icon: AlertTriangle, title: 'Account limit reached', text: 'Withdrawals are paused until you upgrade. Deposits stay open.' },
     warning: { icon: Gauge, title: `${pct}% of your account limit used`, text: 'Upgrade now to avoid interruptions.' },
     near: { icon: Info, title: `${pct}% of your account limit used`, text: 'Upgrade to raise your limit.' }
   }[level];
@@ -98,7 +98,7 @@ export function LimitBanner({ info }) {
 
 const TYPE_ICON = {
   security: ShieldAlert, deposit: ArrowDownLeft, withdrawal: ArrowUpRight, copy_trading: Users, staking: Layers,
-  real_estate: Building2, card: CreditCard, nft: Hexagon, message: Mail, welcome: Sparkles, promo: Sparkles
+  card: CreditCard, message: Mail, welcome: Sparkles, promo: Sparkles
 };
 const TYPE_TONE = { security: 'warning' };
 

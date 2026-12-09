@@ -15,10 +15,9 @@ const FILTERS = [
   ['withdrawal,admin_debit', 'Withdrawals'],
   ['crypto_convert,crypto_deposit,currency_conversion', 'Crypto'],
   ['trade,copy_trade,stock', 'Trading'],
-  ['staking,mining,real_estate,cold_storage', 'Earn'],
+  ['staking,mining,cold_storage', 'Earn'],
   ['referral_bonus,reward', 'Rewards'],
-  ['nft', 'NFTs'],
-  ['card,upgrade,signal', 'Other']
+  ['card,upgrade', 'Other']
 ];
 const STATUS = { completed: 'text-emerald-400', pending: 'text-amber-400', failed: 'text-red-400', cancelled: 'text-neutral-500' };
 

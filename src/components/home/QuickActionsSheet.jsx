@@ -1,7 +1,7 @@
 // "More" from the dashboard hero: every money and product shortcut in one sheet.
 import { useNavigate } from 'react-router-dom';
 import {
-  PieChart, History, Wallet, Gift, Users, Layers, Cpu, Copy, LineChart, Building2, CreditCard, Trophy, Lock, Bot, Bitcoin
+  PieChart, History, Wallet, Gift, Users, Layers, Cpu, Copy, LineChart, CreditCard, Trophy, Lock, Bot, Bitcoin
 } from 'lucide-react';
 import { Sheet } from '../wallet/shared';
 
@@ -19,7 +19,6 @@ const GROUPS = [
     { to: '/trade', icon: Bot, label: 'Plans' },
     { to: '/invest', icon: LineChart, label: 'Stocks' },
     { to: '/staking', icon: Layers, label: 'Staking' },
-    { to: '/real-estate', icon: Building2, label: 'Real estate' },
     { to: '/mining', icon: Cpu, label: 'Mining' }
   ] },
   { title: 'Earn', items: [

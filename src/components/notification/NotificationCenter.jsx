@@ -2,8 +2,8 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Bell, ShieldAlert, ArrowDownLeft, ArrowUpRight, Users, Layers, Building2, CreditCard, Mail, Sparkles,
-  Receipt, Settings2, Trash2, MailOpen, ChevronRight, Hexagon, Paperclip, FileText, Download
+  Bell, ShieldAlert, ArrowDownLeft, ArrowUpRight, Users, Layers, CreditCard, Mail, Sparkles,
+  Receipt, Settings2, Trash2, MailOpen, ChevronRight, Paperclip, FileText, Download
 } from 'lucide-react';
 import { useNotificationStore } from '../../context/NotificationContext';
 import { STATIC_BASE_URL } from '../../api/config';
@@ -32,9 +32,7 @@ const TYPE = {
   copy_trading: { icon: Users, tint: 'bg-violet-500/15 text-violet-400' },
   trading: { icon: Users, tint: 'bg-violet-500/15 text-violet-400' },
   staking: { icon: Layers, tint: 'bg-teal-500/15 text-teal-400' },
-  real_estate: { icon: Building2, tint: 'bg-orange-500/15 text-orange-400' },
   card: { icon: CreditCard, tint: 'bg-sky-500/15 text-sky-400' },
-  nft: { icon: Hexagon, tint: 'bg-purple-500/15 text-purple-400' },
   message: { icon: Mail, tint: 'bg-pink-500/15 text-pink-400' },
   welcome: { icon: Sparkles, tint: 'bg-pink-500/15 text-pink-400' },
   promo: { icon: Sparkles, tint: 'bg-pink-500/15 text-pink-400' },

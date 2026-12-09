@@ -1,5 +1,5 @@
 // One payment experience for everything that is paid with the platform's payment
-// methods: deposits, account upgrades, signal packages, cards, AI bots...
+// methods: deposits, account upgrades, cards, AI bots...
 // The page using it only says what is being paid for and how to submit it:
 //
 //   <PaymentFlow

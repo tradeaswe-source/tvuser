@@ -379,23 +379,25 @@ export default function Landing() {
         const last = i === chapters.current.length - 1;
         t += last ? clamp((vh - r.top) / Math.max(1, el.offsetHeight)) : clamp(-r.top / Math.max(1, el.offsetHeight - vh));
       });
-      cur = still ? t : cur + (t - cur) * 0.09;
+      // Gentle follow: the scene and copy glide after the scroll instead of snapping to it.
+      cur = still ? t : cur + (t - cur) * 0.07;
       if (Math.abs(t - cur) < 0.0004) cur = t;
       root.style.setProperty('--t', cur.toFixed(4));
       stage.current?.setTimeline(cur);
 
       const c0 = clamp(cur), c1 = clamp(cur - 1), c2 = clamp(cur - 2), c3 = clamp(cur - 3);
-      root.style.setProperty('--h1', (1 - clamp((c0 - 0.12) / 0.3)).toFixed(3));
-      root.style.setProperty('--h2', band(c0, 0.5, 0.68, 0.9, 1.02).toFixed(3));
-      root.style.setProperty('--m1', band(c1, 0.04, 0.2, 0.46, 0.58).toFixed(3));
-      root.style.setProperty('--m2', band(c1, 0.6, 0.74, 0.95, 1.05).toFixed(3));
-      root.style.setProperty('--s0', band(c2, 0.0, 0.08, 0.95, 1.0).toFixed(3));
-      root.style.setProperty('--v1', band(c3, 0.04, 0.18, 0.92, 1.0).toFixed(3));
-      root.style.setProperty('--v2', band(c3, 0.6, 0.74, 0.97, 1.02).toFixed(3));
+      // Each line of copy holds fully visible for a long stretch of scroll before it hands over.
+      root.style.setProperty('--h1', (1 - clamp((c0 - 0.34) / 0.22)).toFixed(3));
+      root.style.setProperty('--h2', band(c0, 0.6, 0.72, 0.95, 1.04).toFixed(3));
+      root.style.setProperty('--m1', band(c1, 0.0, 0.12, 0.42, 0.52).toFixed(3));
+      root.style.setProperty('--m2', band(c1, 0.5, 0.62, 0.96, 1.05).toFixed(3));
+      root.style.setProperty('--s0', band(c2, 0.0, 0.06, 0.96, 1.0).toFixed(3));
+      root.style.setProperty('--v1', band(c3, 0.0, 0.12, 0.94, 1.0).toFixed(3));
+      root.style.setProperty('--v2', band(c3, 0.42, 0.55, 0.97, 1.02).toFixed(3));
 
       const cn = Math.min(4, Math.floor(cur + 0.35));
       if (cn !== lastChap) { lastChap = cn; setChap(cn); }
-      const k = Math.min(CHART_STEPS.length - 1, Math.floor(clamp((c2 - 0.04) / 0.9) * CHART_STEPS.length));
+      const k = Math.min(CHART_STEPS.length - 1, Math.floor(clamp((c2 - 0.06) / 0.86) * CHART_STEPS.length));
       if (k !== lastStep) { lastStep = k; setStep(k); }
 
       raf = requestAnimationFrame(tick);
@@ -475,6 +477,9 @@ export default function Landing() {
         ))}
       </nav>
 
+      {/* Language: always within reach, floating in the corner */}
+      <div className="ld-lang-float"><LangSwitch wide up /></div>
+
       {/* ---------------- top bar: live ticker + nav ---------------- */}
       <header className={`ld-nav ${solid ? 'is-solid' : ''}`}>
         {coins.length > 0 && (
@@ -514,7 +519,6 @@ export default function Landing() {
             <Link to="/blog" className="ld-navlink">Blog</Link>
           </nav>
           <div className="flex items-center gap-2 shrink-0">
-            <div className="max-sm:hidden"><LangSwitch /></div>
             {/* On phones "Log in" lives in the menu so the header never overflows. */}
             <Link to="/auth" className="ld-btn ld-btn-ghost !h-10 !px-3 sm:!px-5 !text-[14px] max-sm:!hidden">Log in</Link>
             <Link to="/signup" className="ld-btn ld-btn-light !h-10 !px-4 sm:!px-5 !text-[14px] whitespace-nowrap">Get started</Link>
@@ -533,8 +537,6 @@ export default function Landing() {
           ))}
           <Link to="/blog" className="ld-sheet-link">Blog<ArrowUpRight className="w-5 h-5 text-neutral-500" /></Link>
           {!help.length && <Link to="/help" className="ld-sheet-link">Help<ArrowUpRight className="w-5 h-5 text-neutral-500" /></Link>}
-          <p className="ld-label mt-10 mb-4">Language</p>
-          <LangSwitch wide />
           <div className="mt-auto pt-10 grid grid-cols-2 gap-3">
             <Link to="/auth" className="ld-btn ld-btn-glass">Log in</Link>
             <Link to="/signup" className="ld-btn ld-btn-light">Get started</Link>
@@ -543,7 +545,7 @@ export default function Landing() {
       </div>
 
       {/* ---------------- 0. hero ---------------- */}
-      <section id="top" ref={ch(0)} className="relative" style={{ height: '190vh' }}>
+      <section id="top" ref={ch(0)} className="relative" style={{ height: '260vh' }}>
         <div className="ld-stick">
           <div className="ld-fade ld-hero" style={{ '--o': 'var(--h1, 1)', '--y': 'calc((1 - var(--h1, 1)) * -50px)' }}>
             <div className="ld-hero-copy">
@@ -582,7 +584,7 @@ export default function Landing() {
       </section>
 
       {/* ---------------- 1. live markets ---------------- */}
-      <section id="markets" ref={ch(1)} className="relative" style={{ height: '240vh' }}>
+      <section id="markets" ref={ch(1)} className="relative" style={{ height: '320vh' }}>
         <div className="ld-stick">
           <div className="ld-fade absolute inset-x-0 top-[17vh] text-center px-6" style={{ '--o': 'var(--m1, 0)', '--y': 'calc((1 - var(--m1, 0)) * 30px)' }}>
             <h2 className="ld-display max-w-[16ch] mx-auto">Markets that <em>never sleep.</em></h2>
@@ -611,7 +613,7 @@ export default function Landing() {
       </section>
 
       {/* ---------------- 2. charts ---------------- */}
-      <section id="charts" ref={ch(2)} className="relative" style={{ height: `${120 + CHART_STEPS.length * 70}vh` }}>
+      <section id="charts" ref={ch(2)} className="relative" style={{ height: `${140 + CHART_STEPS.length * 100}vh` }}>
         <div className="ld-stick">
           <div className="ld-fade absolute inset-0" style={{ '--o': 'var(--s0, 0)' }}>
             <div className="ld-steps">
@@ -631,7 +633,7 @@ export default function Landing() {
       </section>
 
       {/* ---------------- 3. discover ---------------- */}
-      <section id="spot" ref={ch(3)} className="relative" style={{ height: '280vh' }}>
+      <section id="spot" ref={ch(3)} className="relative" style={{ height: '320vh' }}>
         <div className="ld-stick">
           <div className="ld-fade absolute inset-x-0 top-[15vh] md:top-[16vh] text-center px-6" style={{ '--o': 'var(--v1, 0)', '--y': 'calc((1 - var(--v1, 0)) * 30px)' }}>
             <h2 className="ld-display">Spot the move <em>sooner.</em></h2>
@@ -866,7 +868,6 @@ export default function Landing() {
         <div className="max-w-[1240px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-5">
           <div className="flex items-center gap-4">
             <BrandLogo className="w-7 h-7" />
-            <LangSwitch wide up />
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-[#a1a1aa]">
             {nav.map(([label, id]) => <a key={id} href={`#${id}`} onClick={go(id)} className="hover:text-white">{label}</a>)}

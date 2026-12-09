@@ -28,25 +28,6 @@ const CopyTradingMobile = lazy(() => import("./components/copytrade/CopyTrading"
 const CopyTradingPositions = lazy(() => import("./components/copytrade/CopyTradingPositions"));
 import MiningMobile from "./components/mining/Mining";
 
-// Desktop Components
-import HomeDashboardDesktop from "./desktopcomponents/home/HomeDashboard1";
-import SettingsProfileDesktop from "./desktopcomponents/profile/ProfileInformation";
-import TradeUIDesktop from "./desktopcomponents/trade/TradingActivities";
-import MarketSectionDesktop from "./components/trade/MarketSection/MarketSection";
-import SupportDesktop from "./desktopcomponents/support/SupportTicket";
-import DepositeStageDesktop from "./desktopcomponents/Deposite/PaymentMethod";
-import WithdrawDesktop from "./desktopcomponents/withdraw/SelectWithdrawalMethod";
-import NotificationDesktop from "./desktopcomponents/notification/Notification";
-import TransactionHistoryDesktop from "./desktopcomponents/transactionhistory/TransactionHistory";
-import AccountUpgradeDesktop from "./desktopcomponents/upgradeaccount/UpgradeAccount";
-import AccountReferralDesktop from "./desktopcomponents/referrals/Referrals";
-import OpenSupportDesktop from "./desktopcomponents/support/OpenSupportDesktop";
-import CopyTradingDesktop from "./components/copytrade/CopyTrading";
-import CopyTradingPositionsDesktop from "./components/copytrade/CopyTradingPositions";
-const TraderProfile = lazy(() => import("./components/copytrade/TraderProfile"));
-import MiningDesktop from "./components/mining/Mining";
-const SignalPackage1 = lazy(() => import("./components/signals/SignalPackage1"));
-
 // Trading & mining
 const LiveTrading = lazy(() => import("./components/trading/LiveTrading"));
 const TradingHub = lazy(() => import("./components/trading/TradingHub"));
@@ -55,11 +36,8 @@ const MiningPage = lazy(() => import("./components/mining/MiningPage"));
 // Wealth products
 const Investing = lazy(() => import("./components/products/Investing"));
 const Assets = lazy(() => import("./components/products/Assets"));
-const Nfts = lazy(() => import("./components/products/Nfts"));
 import { BrandLogo } from "./lib/useBrand";
 const Staking = lazy(() => import("./components/products/Staking"));
-const RealEstate = lazy(() => import("./components/products/RealEstate"));
-const RealEstateProject = lazy(() => import("./components/products/RealEstateProject"));
 const ColdStorage = lazy(() => import("./components/products/ColdStorage"));
 const Cards = lazy(() => import("./components/products/Cards"));
 const CardActivation = lazy(() => import("./components/products/Cards").then((m) => ({ default: m.CardActivation })));
@@ -68,7 +46,6 @@ const SmartTrader = lazy(() => import("./components/products/SmartTrader"));
 const WalletConnect = lazy(() => import("./components/products/WalletConnect"));
 
 // Layouts
-import DesktopLayout from "./desktopcomponents/DesktopLayout";
 import { SidebarProvider } from "./context/SidebarContext";
 import { UserAuthProvider } from './context/UserAuthContext';
 import { BalanceProvider } from './context/BalanceContext';
@@ -77,11 +54,11 @@ import UserPopupHandler from './components/UserPopupHandler';
 import Navbar from "./Navbar";
 import VerificationStatusModal from './components/VerificationStatusModal';
 import BlockedNoticeModal from './components/BlockedNoticeModal';
+import AccessGate from './components/AccessGate';
 import { LimitBanner, LiveNotificationBanner } from './components/notice/AppNotices';
 
 import PackageUpgradeModal from './components/PackageUpgradeModal';
 const PaymentSystem = lazy(() => import("./components/subscribe/PaymentSystem"));
-const PaymentSystemSignal = lazy(() => import("./components/subscribe/PaymentSystemSignal"));
 
 // Auth Pages
 const LoginPage = lazy(() => import("./desktopcomponents/authpages/loginpage/LoginScreen"));
@@ -122,8 +99,6 @@ function AppContent() {
     emailRequested: false,
     phoneRequested: false
   });
-  // One shell for every screen size: the mobile layout (the desktop shell is retired).
-  const [isMobile, setIsMobile] = useState(true);
   const [showPackagePopup, setShowPackagePopup] = useState(false);
   // Only one dialog at a time: admin popups first, then the package upgrade, then email/phone checks.
   const [popupsActive, setPopupsActive] = useState(false);
@@ -136,10 +111,6 @@ function AppContent() {
   const [newPackage, setNewPackage] = useState(null);
   const { refreshUser } = useUserAuth();
   
-
-
-
-
 
   useEffect(() => {
     if (!user) return;
@@ -154,8 +125,6 @@ function AppContent() {
       setPrevPackage(user.accountType);
     }
   }, [user?.accountType]);
-
-
 
   useEffect(() => {
     if (!user || !token) return;
@@ -177,9 +146,6 @@ function AppContent() {
   }, [location.pathname]);
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(true);
-    window.addEventListener("resize", handleResize);
-
     if (user?.verification) {
       const { emailVerified, phoneVerified, emailVerificationToken, phoneVerificationCode } = user.verification;
       const emailReq = emailVerificationToken && !emailVerified;
@@ -189,8 +155,6 @@ function AppContent() {
         setShowVerificationModal(true);
       }
     }
-
-    return () => window.removeEventListener("resize", handleResize);
   }, [user]);
 
   useEffect(() => {
@@ -198,7 +162,6 @@ function AppContent() {
       console.log("User isOnline status:", user.isOnline);
     }
   }, [user]);
-
 
 useEffect(() => {
   console.log("Checking package popup conditions...");
@@ -216,10 +179,6 @@ useEffect(() => {
     setShowPackagePopup(false); // Ensure modal is closed
   }
 }, [user]);
-
-
-
-
 
   const isAuthRoute = ['/auth', '/signup', '/welcome', '/forgot-password'].includes(location.pathname);
   const isSignupRoute = location.pathname === '/signup';
@@ -279,7 +238,6 @@ useEffect(() => {
     <BlockedNoticeModal reason={user?.blockReason || 'Your account has been restricted temporarily.'} />
   )}
       <LiveNotificationBanner />
-      {isMobile ? (
         <>
           <VerificationStatusModal
             show={showVerificationModal && !popupsActive && !(showPackagePopup && user?.pendingPackage)}
@@ -299,7 +257,6 @@ useEffect(() => {
             newPackage={user?.pendingPackage}
           />
 
-
           <UserPopupHandler onActiveChange={setPopupsActive} />
           <Navbar />
           <SideBarMobile />
@@ -313,34 +270,6 @@ useEffect(() => {
           </section>
           </div>
         </>
-      ) : (
-        <>
-         <VerificationStatusModal
-            show={showVerificationModal && !popupsActive && !(showPackagePopup && user?.pendingPackage)}
-            onClose={() => setShowVerificationModal(false)}
-            emailRequested={verificationStatus.emailRequested}
-            phoneRequested={verificationStatus.phoneRequested}
-          />
-
-          <PackageUpgradeModal
-            show={showPackagePopup && !popupsActive}
-            onClose={() => {
-              if (user?.pendingPackage?._id) {
-                localStorage.setItem(`seenPackage_${user.pendingPackage._id}`, 'true');
-              }
-              setShowPackagePopup(false);
-            }}
-            newPackage={user?.pendingPackage}
-          />
-
-        <Routes>
-          
-          <Route path="/" element={<DesktopLayout />}>
-            {appRoutes()}
-          </Route>
-        </Routes>
-        </>
-      )}
     </SidebarProvider>
   );
 }
@@ -351,16 +280,14 @@ function appRoutes() {
     <>
       <Route path="/dashboard" element={<HomeDashboardMobile />} />
       <Route path="/payment" element={<PaymentSystem />} />
-      <Route path="/signal-payment" element={<PaymentSystemSignal />} />
       <Route path="/settings" element={<SettingsProfileMobile />} />
-      <Route path="/trade" element={<TradingHub />} />
-      <Route path="/trademain" element={<LiveTrading />} />
-      <Route path="/markets/:category" element={<LiveTrading />} />
-      <Route path="/nfts" element={<Nfts />} />
-      <Route path="/copytrade" element={<CopyTradingMobile />} />
+      <Route path="/trade" element={<AccessGate feature="trading"><TradingHub /></AccessGate>} />
+      <Route path="/trademain" element={<AccessGate feature="trading"><LiveTrading /></AccessGate>} />
+      <Route path="/markets/:category" element={<AccessGate feature="trading"><LiveTrading /></AccessGate>} />
+      <Route path="/copytrade" element={<AccessGate feature="copyTrading"><CopyTradingMobile /></AccessGate>} />
       <Route path="/copy-positions" element={<CopyTradingPositions />} />
       <Route path="/copytrade/trader/:traderId" element={<TraderProfile />} />
-      <Route path="/mining" element={<MiningPage />} />
+      <Route path="/mining" element={<AccessGate feature="mining"><MiningPage /></AccessGate>} />
       <Route path="/support" element={<SupportMobile />} />
       <Route path="/opensupport" element={<OpenSupportMobile />} />
       <Route path="/notification" element={<NotificationMobile />} />
@@ -368,16 +295,13 @@ function appRoutes() {
       <Route path="/deposit/crypto" element={<CryptoDeposit />} />
       <Route path="/wallet" element={<WalletPage />} />
       <Route path="/convert" element={<Convert />} />
-      <Route path="/withdraw" element={<WithdrawPage />} />
+      <Route path="/withdraw" element={<AccessGate feature="withdrawal"><WithdrawPage /></AccessGate>} />
       <Route path="/transactionhistory" element={<TransactionHistoryMobile />} />
       <Route path="/accountupgrade" element={<AccountUpgradeMobile />} />
       <Route path="/referrals" element={<AccountReferralMobile />} />
-      <Route path="/signal-packages" element={<SignalPackage1 />} />
       <Route path="/assets" element={<Assets />} />
       <Route path="/invest" element={<Investing />} />
       <Route path="/staking" element={<Staking />} />
-      <Route path="/real-estate" element={<RealEstate />} />
-      <Route path="/real-estate/:id" element={<RealEstateProject />} />
       <Route path="/cold-storage" element={<ColdStorage />} />
       <Route path="/cards" element={<Cards />} />
       <Route path="/rewards" element={<Rewards />} />

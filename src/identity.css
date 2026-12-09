@@ -3,7 +3,7 @@
    is unchanged; this layer gives the app its own type, shapes and frame:
      · Manrope for the interface, Clash Display for headings and big figures
      · a tighter, squarer radius scale and "squircle" avatars and buttons
-     · an inset, collapsible sidebar, a command palette and a docked tab bar
+     · a section rail + page panel, a command palette and a docked tab bar
      · a faint ledger grid behind the app instead of a flat page
    --------------------------------------------------------------------------- */
 :root {
@@ -16,7 +16,7 @@
   --tv-edge: inset 0 1px 0 rgba(255, 255, 255, .045);
   --tv-ease: cubic-bezier(.22, 1, .36, 1);
   --tv-spring: cubic-bezier(.34, 1.56, .64, 1);
-  --sb-w: 268px;
+  --sb-w: 296px;
 }
 html:root[data-mode="light"] { --tv-edge: inset 0 1px 0 rgba(255, 255, 255, .9); }
 
@@ -49,74 +49,97 @@ body { font-feature-settings: "ss01", "cv11"; }
 .tv-shell .app-main { background: transparent; }
 @media (min-width: 1024px) { .tv-shell { padding-left: var(--sb-w); } }
 
-/* ---------- Desktop sidebar: an inset card that folds into an icon rail ---------- */
-.tv-side { position: fixed; z-index: 900; top: 12px; bottom: 12px; left: 12px; width: calc(var(--sb-w) - 24px);
-  display: none; flex-direction: column; border-radius: 20px; color: var(--fg);
-  /* Solid on purpose: a backdrop-filter here would clip the rail's fixed tooltips. */
-  background: var(--card);
-  border: 1px solid var(--line); box-shadow: var(--tv-edge), 0 24px 60px -30px rgba(0, 0, 0, .75);
-  transition: width .45s var(--tv-ease); overflow: hidden; }
-html:root[data-mode="light"] .tv-side { box-shadow: var(--tv-edge), 0 18px 44px -26px rgba(20, 18, 24, .3); }
+/* ---------- Desktop sidebar: a section rail beside a page panel, flush to the edge ---------- */
+.tv-side { position: fixed; z-index: 900; inset: 0 auto 0 0; width: var(--sb-w); display: none; color: var(--fg);
+  background: var(--page); border-right: 1px solid var(--line); transition: width .45s var(--tv-ease); overflow: hidden; }
 @media (min-width: 1024px) { .tv-side { display: flex; } }
-.tv-side-head { height: 64px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; }
-.tv-side-fold { margin-left: auto; width: 30px; height: 30px; flex: none; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
-  color: var(--fg-3); transition: background-color .2s ease, color .2s ease, transform .45s var(--tv-ease); }
-.tv-side-fold:hover { color: var(--fg); background: color-mix(in oklab, var(--fg) 7%, transparent); }
-.tv-side-nav { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 4px 10px 14px; scrollbar-width: none; }
-.tv-side-nav::-webkit-scrollbar { display: none; }
-.tv-side-title { display: flex; align-items: center; gap: 8px; margin: 18px 8px 6px; font-family: var(--font-ui); text-transform: uppercase; letter-spacing: .14em; font-weight: 700;
-  font-size: 10px; line-height: 1; color: var(--fg-4); white-space: nowrap; }
-.tv-side-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to right, var(--line), transparent); }
-.tv-side-link { position: relative; display: flex; align-items: center; gap: 11px; height: 38px; padding: 0 8px; border-radius: 11px;
-  font-size: 13px; font-weight: 500; color: var(--fg-3); white-space: nowrap; transition: color .2s ease, background-color .2s ease; }
-.tv-side-link:hover { color: var(--fg); background: color-mix(in oklab, var(--fg) 5%, transparent); }
+.tv-rail { width: 64px; flex: none; display: flex; flex-direction: column; align-items: center; padding: 14px 0 12px;
+  border-right: 1px solid var(--line); background: color-mix(in oklab, var(--fg) 2%, var(--page)); }
+.tv-rail-brand { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.tv-rail-nav { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.tv-rail-btn { position: relative; width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--fg-4); transition: color .2s ease, background-color .2s ease; }
+.tv-rail-btn:hover { color: var(--fg); background: color-mix(in oklab, var(--fg) 6%, transparent); }
+/* The section you are in gets a notch on the rail's edge; the section shown in the panel is lit. */
+.tv-rail-btn.is-here::before { content: ""; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--color-blue-500); }
+.tv-rail-btn.is-here { color: var(--fg); }
+.tv-rail-btn.is-open { color: var(--color-blue-400); background: color-mix(in oklab, var(--color-blue-500) 13%, transparent); }
+.tv-rail-foot { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tv-rail-me { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.tv-rail-me * { border-radius: 50% !important; }
+.tv-tip { position: relative; }
+/* Rail tooltips sit to the right of the icon. */
+.tv-rail .tv-tip:hover::after { content: attr(data-tip); position: fixed; left: 70px; z-index: 950; padding: 6px 10px; border-radius: 8px;
+  font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--fg); pointer-events: none;
+  background: var(--card); border: 1px solid var(--line); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .6); }
+.tv-side:not(.is-folded) .tv-rail-nav .tv-tip:hover::after { display: none; }
+
+.tv-panel { width: 232px; flex: none; display: flex; flex-direction: column; min-height: 0; transition: opacity .3s ease; }
+.tv-side.is-folded .tv-panel { opacity: 0; pointer-events: none; }
+.tv-panel-head { padding: 22px 20px 12px; }
+.tv-panel-kicker { display: block; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--fg-4); }
+.tv-panel-title { margin-top: 6px; font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1; letter-spacing: -0.02em;
+  animation: tv-panel-in .45s var(--tv-ease) both; }
+.tv-panel-list { flex: 1; overflow-y: auto; padding: 6px 12px; scrollbar-width: none; }
+.tv-panel-list::-webkit-scrollbar { display: none; }
+.tv-panel-list li { animation: tv-panel-in .45s var(--tv-ease) both; }
+@keyframes tv-panel-in { from { opacity: 0; transform: translateX(-8px); } }
+.tv-panel-link { position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; border-radius: 9px;
+  font-size: 13.5px; font-weight: 500; color: var(--fg-3); transition: color .2s ease, background-color .2s ease; }
+.tv-panel-link:hover { color: var(--fg); background: color-mix(in oklab, var(--fg) 5%, transparent); }
+.tv-panel-link.is-on { color: var(--fg); font-weight: 600; background: color-mix(in oklab, var(--fg) 7%, transparent); }
+.tv-panel-link.is-on svg { color: var(--color-blue-400); }
+.tv-panel-link.is-on::after { content: ""; position: absolute; right: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--color-blue-500);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-blue-500) 22%, transparent); }
+.tv-panel-foot { flex: none; padding: 12px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); }
+.tv-equity { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--fg) 3%, transparent); transition: border-color .2s ease; }
+.tv-equity:hover { border-color: color-mix(in oklab, var(--color-blue-500) 40%, var(--line)); }
+.tv-equity-value { font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: -0.02em; color: var(--fg); }
+.tv-equity-plan { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--color-blue-400); }
+.tv-ticker { display: flex; flex-direction: column; }
+.tv-ticker-row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 8px; height: 28px; padding: 0 4px; border-radius: 7px; font-size: 12px; }
+.tv-ticker-row:hover { background: color-mix(in oklab, var(--fg) 5%, transparent); }
+.tv-ticker-sym { font-weight: 700; color: var(--fg-2); }
+.tv-ticker-px { color: var(--fg-3); text-align: right; }
+.tv-ticker-ch { min-width: 58px; text-align: right; font-weight: 600; color: var(--fg-4); }
+.tv-ticker-ch.is-up { color: #22c55e; } .tv-ticker-ch.is-down { color: #ef4444; }
+.tv-panel-out { height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; font-weight: 600;
+  color: var(--fg-3); transition: color .2s ease, background-color .2s ease; }
+.tv-panel-out:hover { color: #f87171; background: rgba(239, 68, 68, .1); }
+/* Kept for the command palette's item icons. */
 .tv-side-ico { width: 26px; height: 26px; flex: none; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
-  transition: background-color .25s ease, color .25s ease, box-shadow .25s ease; }
-.tv-side-link.is-on { color: var(--fg); font-weight: 600;
-  background: linear-gradient(90deg, color-mix(in oklab, var(--color-blue-500) 16%, transparent), color-mix(in oklab, var(--color-blue-500) 3%, transparent) 70%, transparent); }
-.tv-side-link.is-on::before { content: ""; position: absolute; left: -10px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0;
-  background: var(--color-blue-500); box-shadow: 0 0 12px var(--color-blue-500); }
-.tv-side-link.is-on .tv-side-ico { color: var(--on-accent, #fff); background: var(--color-blue-600);
-  box-shadow: 0 6px 14px -6px var(--color-blue-600), inset 0 1px 0 rgba(255, 255, 255, .25); }
-.tv-side-label { overflow: hidden; text-overflow: ellipsis; transition: opacity .25s ease; }
-.tv-side-foot { flex: none; padding: 10px; border-top: 1px solid var(--line); }
-.tv-side-me { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 13px; transition: background-color .2s ease; }
-.tv-side-me:hover { background: color-mix(in oklab, var(--fg) 5%, transparent); }
+  transition: background-color .25s ease, color .25s ease; }
 .tv-squircle { border-radius: 11px !important; overflow: hidden; }
 .tv-squircle * { border-radius: inherit !important; }
-/* Folded: a 72px rail with icons only; labels appear as tooltips. */
-.tv-side.is-folded .tv-side-label, .tv-side.is-folded .tv-side-meta, .tv-side.is-folded .tv-side-brand { opacity: 0; pointer-events: none; width: 0; }
-.tv-side.is-folded .tv-side-head { padding: 0; justify-content: center; }
-.tv-side.is-folded .tv-side-fold { margin: 0; transform: rotate(180deg); }
-.tv-side.is-folded .tv-side-title { font-size: 0; margin: 14px 12px 8px; }
-.tv-side.is-folded .tv-side-link { justify-content: center; padding: 0; }
-.tv-side.is-folded .tv-side-me { justify-content: center; }
-.tv-side.is-folded .tv-side-out { display: none; }
-.tv-tip { position: relative; }
-/* Fixed with no top: it keeps its in-flow (vertically centred) spot beside the icon. */
-.tv-side.is-folded .tv-tip:hover::after { content: attr(data-tip); position: fixed; left: 92px; z-index: 950;
-  padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--fg); pointer-events: none;
-  background: var(--card); border: 1px solid var(--line); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .6); }
 
-/* ---------- Top bar: serif page title, command search, one control cluster ---------- */
+/* ---------- Top bar: flush strip with a breadcrumb, search, live prices and controls ---------- */
 /* .topbar-btn is unlayered CSS, so it would beat Tailwind's lg:hidden; the sidebar replaces the menu. */
 @media (min-width: 1024px) { .topbar-btn.lg\:hidden { display: none; } }
-.topbar.tv-top { height: 68px; background: transparent; border-bottom: 0; }
-.topbar.tv-top.is-scrolled { background: color-mix(in oklab, var(--page) 74%, transparent); border-bottom: 1px solid var(--line); }
-.tv-eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-4); }
-.tv-page-title { font-family: var(--font-display); font-weight: 600; font-size: 22px; line-height: 1; letter-spacing: -0.015em; color: var(--fg); }
+.topbar.tv-top { height: 60px; background: color-mix(in oklab, var(--page) 82%, transparent); border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: saturate(160%) blur(16px); backdrop-filter: saturate(160%) blur(16px); }
+.tv-crumb { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
+.tv-crumb-section { font-size: 12.5px; font-weight: 600; color: var(--fg-4); }
+.tv-crumb-sep { color: var(--fg-4); opacity: .6; }
+.tv-page-title { font-family: var(--font-display); font-weight: 600; font-size: 19px; line-height: 1; letter-spacing: -0.015em; color: var(--fg); }
 /* No display here: Tailwind's hidden / md:inline-flex on the element decide when it shows. */
-.tv-search { height: 40px; align-items: center; gap: 10px; padding: 0 8px 0 13px; border-radius: 12px; min-width: 260px;
-  font-size: 13px; color: var(--fg-4); background: color-mix(in oklab, var(--fg) 4%, transparent); border: 1px solid var(--line);
+.tv-search { height: 36px; align-items: center; gap: 10px; padding: 0 6px 0 12px; border-radius: 9px; min-width: 280px;
+  font-size: 13px; color: var(--fg-4); background: color-mix(in oklab, var(--fg) 5%, transparent); border: 1px solid transparent;
   transition: border-color .2s ease, background-color .2s ease, color .2s ease; }
-.tv-search:hover { color: var(--fg-2); border-color: color-mix(in oklab, var(--color-blue-500) 40%, var(--line)); background: color-mix(in oklab, var(--fg) 6%, transparent); }
+.tv-search:hover { color: var(--fg-2); border-color: var(--line); background: color-mix(in oklab, var(--fg) 7%, transparent); }
 .tv-kbd { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; height: 22px; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 600;
-  color: var(--fg-3); background: color-mix(in oklab, var(--fg) 6%, transparent); border: 1px solid var(--line); }
-.tv-cluster { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 14px; background: color-mix(in oklab, var(--fg) 4%, transparent); border: 1px solid var(--line); }
-.tv-cluster .topbar-btn { width: 36px; height: 36px; border-radius: 10px; border-color: transparent; background: transparent; }
+  color: var(--fg-3); background: var(--page); border: 1px solid var(--line); }
+.tv-tape { display: flex; align-items: center; height: 36px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.tv-tape a { display: flex; align-items: baseline; gap: 6px; padding: 0 14px; font-size: 12px; white-space: nowrap; }
+.tv-tape a + a { border-left: 1px solid var(--line); }
+.tv-tape b { font-weight: 700; color: var(--fg-2); }
+.tv-tape .px { color: var(--fg-3); }
+.tv-tape .up { color: #22c55e; font-weight: 600; } .tv-tape .down { color: #ef4444; font-weight: 600; }
+.tv-cluster { display: flex; align-items: center; gap: 2px; }
+.tv-cluster .topbar-btn { width: 36px; height: 36px; border-radius: 9px; border-color: transparent; background: transparent; }
 .tv-cluster .topbar-btn:hover { background: color-mix(in oklab, var(--fg) 8%, transparent); }
-.topbar-avatar { border-radius: 12px; box-shadow: 0 0 0 1px var(--line), var(--tv-edge); }
-.topbar-avatar, .topbar-avatar * { border-radius: 12px !important; }
+.topbar-avatar { border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+.topbar-avatar, .topbar-avatar * { border-radius: 50% !important; }
 
 /* ---------- Command palette (Ctrl/⌘ K) ---------- */
 .tv-cmd { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: flex-start; justify-content: center; padding: 12vh 16px 16px; }
@@ -205,3 +228,23 @@ html:root[data-mode="light"] .tv-side { box-shadow: var(--tv-edge), 0 18px 44px 
 .auth-title { font-family: var(--font-display); font-size: 40px; line-height: 1; letter-spacing: -0.03em; font-weight: 600; }
 .auth-title em { font-style: normal; color: var(--color-blue-400); }
 @media (prefers-reduced-motion: reduce) { .auth-curve path { animation: none; stroke-dashoffset: 0; } }
+
+/* ---------- Access gates (locked trading / copy trading / mining, withdrawal verification) ---------- */
+.access-gate { position: relative; padding: 28px; border-radius: 20px; border: 1px solid var(--line); background: var(--dash-panel, var(--card)); box-shadow: var(--tv-edge);
+  animation: tv-panel-in .5s var(--tv-ease) both; overflow: hidden; }
+.access-gate::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 140px; pointer-events: none;
+  background: radial-gradient(70% 100% at 0% 0%, color-mix(in oklab, var(--color-blue-500) 16%, transparent), transparent 70%); }
+.access-gate-badge { position: relative; width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: var(--color-blue-400);
+  background: color-mix(in oklab, var(--color-blue-500) 14%, transparent); border: 1px solid color-mix(in oklab, var(--color-blue-500) 28%, transparent); }
+.access-gate-lock { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  color: var(--fg); background: var(--page); border: 1px solid var(--line); }
+.access-gate-meter { padding: 14px; border-radius: 14px; background: color-mix(in oklab, var(--fg) 3%, transparent); border: 1px solid var(--line); }
+.access-gate-bar { height: 8px; border-radius: 8px; overflow: hidden; background: color-mix(in oklab, var(--fg) 8%, transparent); }
+.access-gate-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--color-blue-600), var(--color-blue-400));
+  transition: width .8s var(--tv-ease); }
+.access-gate-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 11px; font-size: 13px; font-weight: 600;
+  color: var(--fg); background: color-mix(in oklab, var(--fg) 6%, transparent); border: 1px solid var(--line); transition: background-color .2s ease, transform .2s var(--tv-spring); }
+.access-gate-btn:hover { background: color-mix(in oklab, var(--fg) 10%, transparent); }
+.access-gate-btn:active { transform: scale(.97); }
+.access-gate-btn.is-primary { color: #fff; border-color: transparent; background: linear-gradient(150deg, var(--color-blue-500), var(--color-blue-700));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 14px 26px -14px var(--color-blue-600); }

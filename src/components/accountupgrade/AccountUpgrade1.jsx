@@ -4,17 +4,15 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Crown, Check, Signal, Clock, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
+import { Crown, Check, Clock, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { useUserAuth } from "../../context/UserAuthContext";
 import { API_BASE_URL, STATIC_BASE_URL } from "../../api/config";
-import { Page, Button, Modal, Loading, ErrorState, Empty, Progress, formatMoney } from "../products/ui";
+import { Page, Button, Modal, Loading, ErrorState, Empty, formatMoney } from "../products/ui";
 
 const buzz = () => { try { if (navigator.userActivation?.hasBeenActive && window.matchMedia("(pointer: coarse)").matches) navigator.vibrate?.(6); } catch { /* */ } };
 
-function PlanCard({ pkg, current, userSignal, onSubscribe, featured, active, index }) {
+function PlanCard({ pkg, current, onSubscribe, featured, active, index }) {
   const [imgOk, setImgOk] = useState(true);
-  const need = Number(pkg.requiredSignal || 0);
-  const short = need > userSignal;
   const isCurrent = current && current.toLowerCase() === String(pkg.name).toLowerCase();
   return (
     <article className={`plan-card ${active ? "is-active" : ""}`} style={{ animationDelay: `${120 + index * 90}ms` }}>
@@ -34,12 +32,6 @@ function PlanCard({ pkg, current, userSignal, onSubscribe, featured, active, ind
             </li>
           ))}
         </ul>
-        {need > 0 && (
-          <div className="mt-4">
-            <div className="flex justify-between text-[11px] mb-1.5"><span className="text-neutral-500 flex items-center gap-1"><Signal className="w-3 h-3" />Signal needed</span><span className={short ? "text-amber-400" : "text-emerald-400"}>{userSignal}% / {need}%</span></div>
-            <Progress value={(userSignal / Math.max(1, need)) * 100} />
-          </div>
-        )}
         <Button onClick={() => onSubscribe(pkg)} disabled={isCurrent} variant={active ? "primary" : "secondary"} className="mt-5 w-full h-12 !text-[13px]">
           {isCurrent ? "Current plan" : pkg.paymentPending ? <><Clock className="w-4 h-4" />Payment in review</> : `Upgrade to ${pkg.name}`}
         </Button>
@@ -53,7 +45,6 @@ function AccountUpgrade1() {
   const navigate = useNavigate();
   const [packages, setPackages] = useState(null);
   const [error, setError] = useState(null);
-  const [userSignal, setUserSignal] = useState(0);
   const [blocked, setBlocked] = useState(null);
   const [active, setActive] = useState(0);
   const track = useRef(null);
@@ -64,7 +55,6 @@ function AccountUpgrade1() {
     try {
       const { data } = await axios.get(`${API_BASE_URL}/public/packages/user-packages`, { headers: { Authorization: `Bearer ${token}` } });
       setPackages(data.packages || data);
-      setUserSignal(Number(data.userSignal || 0));
     } catch {
       setError("Failed to load packages. Please try again later.");
       setPackages([]);
@@ -124,22 +114,12 @@ function AccountUpgrade1() {
 
   const subscribe = (pkg) => {
     if (pkg.paymentPending) { setBlocked({ pkg, reason: "pending" }); return; }
-    if (Number(pkg.requiredSignal || 0) > userSignal) { setBlocked({ pkg, reason: "signal" }); return; }
     navigate(`/payment?amount=${encodeURIComponent(pkg.amount)}&packageId=${encodeURIComponent(pkg._id)}`);
   };
 
   const featuredIdx = packages?.length > 2 ? 1 : -1;
   return (
     <Page title="Upgrade" subtitle="Higher limits and more features" icon={Crown}>
-      <section className="dash-panel p-4 mb-2 flex items-center gap-4 max-w-[760px] mx-auto">
-        <span className="w-10 h-10 rounded-full bg-blue-600/12 text-blue-400 flex items-center justify-center"><Signal className="w-4 h-4" /></span>
-        <div className="flex-1 min-w-0">
-          <div className="flex justify-between text-[12px]"><span className="text-neutral-400">Your signal strength</span><span className="font-semibold tabular-nums">{userSignal}%</span></div>
-          <div className="mt-1.5"><Progress value={userSignal} /></div>
-        </div>
-        <Button variant="secondary" onClick={() => navigate("/signal-packages")}>Raise it</Button>
-      </section>
-
       {error ? <ErrorState message={error} onRetry={load} />
         : !packages ? <Loading rows={3} />
           : !packages.length ? <div className="dash-panel"><Empty icon={Crown} title="No plans available right now" text="Check back soon." /></div>
@@ -148,7 +128,7 @@ function AccountUpgrade1() {
                 <div ref={track} className="plans-track -mx-4 sm:-mx-5 lg:mx-0" role="list" aria-label="Plans">
                   {packages.map((pkg, i) => (
                     <div key={pkg._id} role="listitem" className="plan-slot">
-                      <PlanCard pkg={pkg} index={i} active={i === active} current={user?.accountTypeName} userSignal={userSignal} onSubscribe={subscribe} featured={i === featuredIdx} />
+                      <PlanCard pkg={pkg} index={i} active={i === active} current={user?.accountTypeName} onSubscribe={subscribe} featured={i === featuredIdx} />
                     </div>
                   ))}
                 </div>
@@ -168,17 +148,9 @@ function AccountUpgrade1() {
               </div>
             )}
 
-      <Modal open={!!blocked} title={blocked?.reason === "signal" ? "Signal strength too low" : "Payment under review"} onClose={() => setBlocked(null)}
-        footer={blocked?.reason === "signal"
-          ? <><Button variant="secondary" onClick={() => setBlocked(null)}>Not now</Button><Button onClick={() => navigate("/signal-packages")}>Get signal</Button></>
-          : <Button onClick={() => setBlocked(null)}>OK</Button>}>
-        {blocked?.reason === "signal" ? (
-          <>
-            <p className="text-[12px] text-neutral-400 leading-relaxed">The {blocked.pkg.name} plan needs at least <span className="text-zinc-100 font-semibold">{blocked.pkg.requiredSignal}%</span> signal strength. Yours is <span className="text-zinc-100 font-semibold">{userSignal}%</span>.</p>
-            <div className="mt-3"><Progress value={(userSignal / Math.max(1, blocked.pkg.requiredSignal)) * 100} /></div>
-            <p className="mt-3 text-[12px] text-neutral-500">Buy a signal package to raise it, then come back to upgrade.</p>
-          </>
-        ) : blocked && (
+      <Modal open={!!blocked} title="Payment under review" onClose={() => setBlocked(null)}
+        footer={<Button onClick={() => setBlocked(null)}>OK</Button>}>
+        {blocked && (
           <p className="text-[12px] text-neutral-400 leading-relaxed">We already have your payment for the {blocked.pkg.name} plan. Your account upgrades as soon as it is approved, so there is no need to pay again.</p>
         )}
       </Modal>

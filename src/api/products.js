@@ -1,4 +1,4 @@
-// API client for cold storage, cards, wallets, stocks, staking and real estate.
+// API client for cold storage, cards, wallets, stocks and staking.
 import axios from 'axios';
 import { API_BASE_URL } from './config';
 
@@ -73,25 +73,6 @@ export const copyTradingApi = {
   stop: (id) => unwrap(client.post(`/copy-trading/copies/${id}/stop`)),
   closePosition: (id) => unwrap(client.post(`/copy-trading/positions/${id}/close`)),
   history: (params) => unwrap(client.get('/copy-trading/history', { params }))
-};
-
-export const nftApi = {
-  market: (params) => unwrap(client.get('/nfts', { params })),
-  mine: () => unwrap(client.get('/nfts/mine')),
-  activity: () => unwrap(client.get('/nfts/activity')),
-  get: (id) => unwrap(client.get(`/nfts/${id}`)),
-  buy: (id) => client.post(`/nfts/${id}/buy`).then((r) => r.data),
-  sell: (id, price) => client.post(`/nfts/${id}/sell`, { price }).then((r) => r.data),
-  unlist: (id) => client.post(`/nfts/${id}/unlist`).then((r) => r.data)
-};
-
-export const realEstateApi = {
-  projects: (status, params) => unwrap(client.get('/real-estate/projects', { params: { status, ...params } })),
-  project: (id) => unwrap(client.get(`/real-estate/projects/${encodeURIComponent(id)}`)),
-  invest: (id, amount) => unwrap(client.post(`/real-estate/projects/${encodeURIComponent(id)}/invest`, { amount })),
-  investments: () => unwrap(client.get('/real-estate/investments')),
-  claim: (id) => unwrap(client.post(`/real-estate/investments/${id}/claim`)),
-  redeem: (id) => unwrap(client.post(`/real-estate/investments/${id}/redeem`))
 };
 
 export const marketApi = {
@@ -169,4 +150,9 @@ export const cryptoApi = {
   activityPage: (params) => unwrap(client.get('/account/transactions', { params })),
   markets: () => unwrap(client.get('/crypto/markets')),
   history: (symbols, range) => unwrap(client.get('/crypto/history', { params: { symbols: symbols.join(','), range } }))
+};
+
+/** What the user has unlocked: trading, copy trading, mining (deposit rules) and withdrawals (verification). */
+export const accessApi = {
+  get: () => unwrap(client.get('/account/access'))
 };
