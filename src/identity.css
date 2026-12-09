@@ -16,7 +16,7 @@
   --tv-edge: inset 0 1px 0 rgba(255, 255, 255, .045);
   --tv-ease: cubic-bezier(.22, 1, .36, 1);
   --tv-spring: cubic-bezier(.34, 1.56, .64, 1);
-  --sb-w: 296px;
+  --sb-w: 264px;
 }
 html:root[data-mode="light"] { --tv-edge: inset 0 1px 0 rgba(255, 255, 255, .9); }
 
@@ -49,64 +49,80 @@ body { font-feature-settings: "ss01", "cv11"; }
 .tv-shell .app-main { background: transparent; }
 @media (min-width: 1024px) { .tv-shell { padding-left: var(--sb-w); } }
 
-/* ---------- Desktop sidebar: a section rail beside a page panel, flush to the edge ---------- */
-.tv-side { position: fixed; z-index: 900; inset: 0 auto 0 0; width: var(--sb-w); display: none; color: var(--fg);
-  background: var(--page); border-right: 1px solid var(--line); transition: width .45s var(--tv-ease); overflow: hidden; }
+/* ---------- Desktop sidebar: one column — brand, balance, grouped menu, deposit, account ---------- */
+.tv-side { position: fixed; z-index: 900; inset: 0 auto 0 0; width: var(--sb-w); display: none; flex-direction: column; color: var(--fg);
+  padding: 18px 14px 14px; background: var(--dash-panel, var(--card)); border-right: 1px solid var(--line);
+  transition: width .4s var(--tv-ease), padding .4s var(--tv-ease); overflow: hidden; }
 @media (min-width: 1024px) { .tv-side { display: flex; } }
-.tv-rail { width: 64px; flex: none; display: flex; flex-direction: column; align-items: center; padding: 14px 0 12px;
-  border-right: 1px solid var(--line); background: color-mix(in oklab, var(--fg) 2%, var(--page)); }
-.tv-rail-brand { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
-.tv-rail-nav { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-.tv-rail-btn { position: relative; width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
-  color: var(--fg-4); transition: color .2s ease, background-color .2s ease; }
-.tv-rail-btn:hover { color: var(--fg); background: color-mix(in oklab, var(--fg) 6%, transparent); }
-/* The section you are in gets a notch on the rail's edge; the section shown in the panel is lit. */
-.tv-rail-btn.is-here::before { content: ""; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--color-blue-500); }
-.tv-rail-btn.is-here { color: var(--fg); }
-.tv-rail-btn.is-open { color: var(--color-blue-400); background: color-mix(in oklab, var(--color-blue-500) 13%, transparent); }
-.tv-rail-foot { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.tv-rail-me { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
-.tv-rail-me * { border-radius: 50% !important; }
-.tv-tip { position: relative; }
-/* Rail tooltips sit to the right of the icon. */
-.tv-rail .tv-tip:hover::after { content: attr(data-tip); position: fixed; left: 70px; z-index: 950; padding: 6px 10px; border-radius: 8px;
-  font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--fg); pointer-events: none;
-  background: var(--card); border: 1px solid var(--line); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .6); }
-.tv-side:not(.is-folded) .tv-rail-nav .tv-tip:hover::after { display: none; }
 
-.tv-panel { width: 232px; flex: none; display: flex; flex-direction: column; min-height: 0; transition: opacity .3s ease; }
-.tv-side.is-folded .tv-panel { opacity: 0; pointer-events: none; }
-.tv-panel-head { padding: 22px 20px 12px; }
-.tv-panel-kicker { display: block; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--fg-4); }
-.tv-panel-title { margin-top: 6px; font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1; letter-spacing: -0.02em;
-  animation: tv-panel-in .45s var(--tv-ease) both; }
-.tv-panel-list { flex: 1; overflow-y: auto; padding: 6px 12px; scrollbar-width: none; }
-.tv-panel-list::-webkit-scrollbar { display: none; }
-.tv-panel-list li { animation: tv-panel-in .45s var(--tv-ease) both; }
+.tv-sb-head { display: flex; align-items: center; gap: 8px; padding: 0 6px; min-height: 36px; }
+.tv-sb-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.tv-sb-name { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-sb-fold { width: 30px; height: 30px; flex: none; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: var(--fg-4);
+  transition: color .2s ease, background-color .2s ease; }
+.tv-sb-fold:hover { color: var(--fg); background: color-mix(in oklab, var(--fg) 6%, transparent); }
+
+.tv-sb-kicker { display: block; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--fg-4); white-space: nowrap; }
+
+/* balance snapshot */
+.tv-sb-stat { display: flex; flex-direction: column; gap: 4px; margin: 18px 4px 6px; padding: 12px 14px; border-radius: 16px;
+  background: linear-gradient(160deg, color-mix(in oklab, var(--color-blue-500) 10%, var(--card)), var(--card));
+  border: 1px solid color-mix(in oklab, var(--color-blue-500) 18%, var(--line)); box-shadow: var(--tv-edge); transition: border-color .25s ease, opacity .25s ease; }
+.tv-sb-stat:hover { border-color: color-mix(in oklab, var(--color-blue-500) 40%, var(--line)); }
+.tv-sb-stat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tv-sb-stat-value { font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-sb-chip { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 2px 7px; border-radius: 7px; font-size: 10.5px; font-weight: 700;
+  color: var(--color-blue-400); background: color-mix(in oklab, var(--color-blue-500) 14%, transparent); }
+.tv-sb-chip.is-ok { color: #22c55e; background: rgba(34, 197, 94, .12); }
+
+/* menu */
+.tv-sb-nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 6px -14px 0; padding: 0 14px 8px; scrollbar-width: none; }
+.tv-sb-nav::-webkit-scrollbar { display: none; }
+.tv-sb-group { padding-top: 14px; }
+.tv-sb-group-title { padding: 0 12px 6px; }
+.tv-sb-item { position: relative; display: flex; align-items: center; gap: 11px; height: 40px; padding: 0 12px; border-radius: 12px;
+  font-size: 13.5px; font-weight: 500; color: var(--fg-3); white-space: nowrap; transition: background-color .25s ease, color .25s ease; }
+.tv-sb-item:hover { color: var(--fg); background: color-mix(in oklab, var(--fg) 4%, transparent); }
+.tv-sb-item.is-on { color: var(--color-blue-400); font-weight: 600; background: color-mix(in oklab, var(--color-blue-500) 11%, transparent); }
+.tv-sb-item.is-on::before { content: ""; position: absolute; left: -14px; top: 50%; transform: translateY(-50%); width: 3px; height: 18px; border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, var(--color-blue-400), var(--color-blue-600)); box-shadow: 0 0 12px color-mix(in oklab, var(--color-blue-500) 70%, transparent); }
+
+/* deposit + account */
+.tv-sb-foot { flex: none; display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.tv-sb-deposit { display: flex; align-items: center; justify-content: center; gap: 7px; height: 42px; border-radius: 12px; font-size: 13.5px; font-weight: 700; white-space: nowrap;
+  color: var(--on-accent, #fff); background: linear-gradient(135deg, var(--color-blue-400), var(--color-blue-600));
+  box-shadow: 0 12px 26px -14px var(--color-blue-500), inset 0 1px 0 rgba(255, 255, 255, .25); transition: filter .2s ease, transform .2s var(--tv-ease); }
+.tv-sb-deposit:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.tv-sb-me { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; border: 1px solid transparent; transition: background-color .2s ease, border-color .2s ease; }
+.tv-sb-me:hover { background: color-mix(in oklab, var(--fg) 3%, transparent); border-color: var(--line); }
+.tv-sb-avatar { width: 34px; height: 34px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-blue-500) 45%, transparent); }
+.tv-sb-avatar * { border-radius: 50% !important; }
+.tv-sb-initials { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--on-accent, #fff); background: var(--color-blue-500); }
+.tv-sb-who { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.tv-sb-who-name { font-size: 12.5px; font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-sb-who-sub { font-size: 10.5px; color: var(--fg-4); white-space: nowrap; }
+.tv-sb-out { width: 30px; height: 30px; flex: none; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: var(--fg-4);
+  transition: color .2s ease, background-color .2s ease; }
+.tv-sb-out:hover { color: #f87171; background: rgba(239, 68, 68, .1); }
+
+/* folded: icons only, labels as tooltips */
+.tv-side.is-folded { padding-left: 12px; padding-right: 12px; }
+.tv-side.is-folded :is(.tv-sb-name, .tv-sb-label, .tv-sb-group-title, .tv-sb-who, .tv-sb-out) { display: none; }
+.tv-side.is-folded .tv-sb-head { flex-direction: column; gap: 10px; padding: 0; }
+.tv-side.is-folded .tv-sb-brand { flex: none; }
+.tv-side.is-folded .tv-sb-stat { display: none; }
+.tv-side.is-folded .tv-sb-nav { margin: 8px -12px 0; padding: 0 12px 8px; }
+.tv-side.is-folded .tv-sb-group { padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--line); }
+.tv-side.is-folded .tv-sb-group:first-child { border-top: 0; margin-top: 0; }
+.tv-side.is-folded .tv-sb-item { justify-content: center; padding: 0; }
+.tv-side.is-folded .tv-sb-item.is-on::before { left: -12px; }
+.tv-side.is-folded .tv-sb-deposit { padding: 0; }
+.tv-side.is-folded .tv-sb-me { justify-content: center; padding: 4px 0; }
+.tv-tip { position: relative; }
+.tv-side.is-folded .tv-tip:hover::after { content: attr(data-tip); position: fixed; left: 84px; z-index: 950; padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+  font-size: 12px; font-weight: 600; color: var(--fg); background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); pointer-events: none; }
+
 @keyframes tv-panel-in { from { opacity: 0; transform: translateX(-8px); } }
-.tv-panel-link { position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; border-radius: 9px;
-  font-size: 13.5px; font-weight: 500; color: var(--fg-3); transition: color .2s ease, background-color .2s ease; }
-.tv-panel-link:hover { color: var(--fg); background: color-mix(in oklab, var(--fg) 5%, transparent); }
-.tv-panel-link.is-on { color: var(--fg); font-weight: 600; background: color-mix(in oklab, var(--fg) 7%, transparent); }
-.tv-panel-link.is-on svg { color: var(--color-blue-400); }
-.tv-panel-link.is-on::after { content: ""; position: absolute; right: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--color-blue-500);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-blue-500) 22%, transparent); }
-.tv-panel-foot { flex: none; padding: 12px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); }
-.tv-equity { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
-  background: color-mix(in oklab, var(--fg) 3%, transparent); transition: border-color .2s ease; }
-.tv-equity:hover { border-color: color-mix(in oklab, var(--color-blue-500) 40%, var(--line)); }
-.tv-equity-value { font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: -0.02em; color: var(--fg); }
-.tv-equity-plan { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--color-blue-400); }
-.tv-ticker { display: flex; flex-direction: column; }
-.tv-ticker-row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 8px; height: 28px; padding: 0 4px; border-radius: 7px; font-size: 12px; }
-.tv-ticker-row:hover { background: color-mix(in oklab, var(--fg) 5%, transparent); }
-.tv-ticker-sym { font-weight: 700; color: var(--fg-2); }
-.tv-ticker-px { color: var(--fg-3); text-align: right; }
-.tv-ticker-ch { min-width: 58px; text-align: right; font-weight: 600; color: var(--fg-4); }
-.tv-ticker-ch.is-up { color: #22c55e; } .tv-ticker-ch.is-down { color: #ef4444; }
-.tv-panel-out { height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; font-weight: 600;
-  color: var(--fg-3); transition: color .2s ease, background-color .2s ease; }
-.tv-panel-out:hover { color: #f87171; background: rgba(239, 68, 68, .1); }
 /* Kept for the command palette's item icons. */
 .tv-side-ico { width: 26px; height: 26px; flex: none; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
   transition: background-color .25s ease, color .25s ease; }
@@ -248,3 +264,17 @@ body { font-feature-settings: "ss01", "cv11"; }
 .access-gate-btn:active { transform: scale(.97); }
 .access-gate-btn.is-primary { color: #fff; border-color: transparent; background: linear-gradient(150deg, var(--color-blue-500), var(--color-blue-700));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 14px 26px -14px var(--color-blue-600); }
+
+/* Locked action: the deposit card as a pop-up over the page */
+.access-pop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .6); backdrop-filter: blur(6px); animation: access-pop-in .2s ease both; }
+.access-pop .access-gate-wrap { padding: 0; flex: none; }
+.access-pop .access-gate { animation: access-pop-card .32s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes access-pop-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes access-pop-card { from { opacity: 0; transform: translateY(14px) scale(.98) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { .access-pop, .access-pop .access-gate { animation: none; } }
+
+/* Locked order ticket: a formal "fund to activate" note in place of Buy/Sell */
+.access-fund { padding: 14px; border-radius: 14px; border: 1px solid color-mix(in oklab, var(--color-blue-500) 28%, var(--line));
+  background: linear-gradient(160deg, color-mix(in oklab, var(--color-blue-500) 9%, transparent), transparent); }
+.access-fund-ico { width: 32px; height: 32px; flex: none; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--color-blue-400); background: color-mix(in oklab, var(--color-blue-500) 15%, transparent); }

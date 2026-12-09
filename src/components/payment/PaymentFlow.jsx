@@ -59,7 +59,8 @@ export default function PaymentFlow({
   onSubmit,
   successRedirect,
   successMessage,
-  showAmountOnPhone = true
+  showAmountOnPhone = true,
+  minAmount: floorAmount = 0, // a platform-wide minimum (deposits), on top of the method's own
 }) {
   const { user, token } = useUserAuth();
   const { currency } = useBalance();
@@ -117,11 +118,14 @@ export default function PaymentFlow({
     setTimeout(() => setCopied(null), 2000);
   };
 
+  const minAllowed = Math.max(Number(method?.minAmount) || 0, Number(floorAmount) || 0);
+
   const submit = async (e) => {
     e?.preventDefault?.();
     setError('');
     if (!method) return setError('Choose a payment method');
     if (editableAmount && !hasFixed && !(Number(amount) > 0)) return setError('Enter the amount');
+    if (editableAmount && !hasFixed && minAllowed > 0 && Number(amount) < minAllowed) return setError(`The minimum is ${fmt(minAllowed, currency)}`);
     if (!file) return setError('Please upload payment proof');
     setSubmitting(true);
     try {
@@ -257,9 +261,9 @@ export default function PaymentFlow({
                 <div className="mt-2">
                   <label className="text-[11px] font-medium text-neutral-400" htmlFor="pf-amount">Amount ({currency})</label>
                   <input id="pf-amount" type="number" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)}
-                    placeholder={typeof amountPlaceholder === 'function' ? '0.00' : amountPlaceholder || '0.00'} min={method?.minAmount || 0} max={method?.maxAmount || undefined}
+                    placeholder={typeof amountPlaceholder === 'function' ? '0.00' : amountPlaceholder || '0.00'} min={minAllowed || 0} max={method?.maxAmount || undefined}
                     className="mt-1.5 w-full h-12 rounded-xl bg-white/[.04] border border-white/10 px-4 text-[20px] font-light tabular-nums text-zinc-100 outline-none focus:border-blue-500/60 focus:ring-4 focus:ring-blue-500/10 transition" />
-                  {(method?.minAmount || method?.maxAmount) && <p className="text-[11px] text-neutral-500 mt-1.5">{method.minAmount ? `Min ${fmt(method.minAmount, currency)}` : ''}{method.minAmount && method.maxAmount ? ' · ' : ''}{method.maxAmount ? `Max ${fmt(method.maxAmount, currency)}` : ''}</p>}
+                  {(minAllowed > 0 || method?.maxAmount) && <p className="text-[11px] text-neutral-500 mt-1.5">{minAllowed > 0 ? `Minimum deposit ${fmt(minAllowed, currency)}` : ''}{minAllowed > 0 && method?.maxAmount ? ' · ' : ''}{method?.maxAmount ? `Max ${fmt(method.maxAmount, currency)}` : ''}</p>}
                 </div>
               ) : null}
               <dl className="mt-4 divide-y divide-white/[.06] border-y border-white/[.06] text-[12px]">

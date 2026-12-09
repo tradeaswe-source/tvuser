@@ -1,7 +1,8 @@
 // Copy Trading: two tabs — Top Experts (browse, follow, copy) and Copying (your copies).
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, Search, Clock, TrendingUp, Wallet, Sparkles, ChevronRight } from 'lucide-react';
+import { Users, Search, Clock, TrendingUp, Wallet, Sparkles, ChevronRight, Lock } from 'lucide-react';
+import { useLockedAction } from '../AccessGate';
 import { copyTradingApi } from '../../api/products';
 import {
   Page, Panel, Button, Badge, Tabs, inputClass, Loading, ErrorState, Empty,
@@ -20,7 +21,7 @@ const SORTS = [
   { value: 'copiers', label: 'Most copied' }
 ];
 
-function TraderCard({ t, currency, onOpen, onCopy, onManage, onFollowChange }) {
+function TraderCard({ t, currency, onOpen, onCopy, onManage, onFollowChange, locked }) {
   return (
     <Panel className={`flex flex-col transition hover:-translate-y-0.5 ${t.myCopy ? '!border-emerald-500/30' : ''}`}>
       <button type="button" data-no-busy onClick={() => onOpen(t.traderId)} className="text-left" title="View full stats and trades">
@@ -56,7 +57,7 @@ function TraderCard({ t, currency, onOpen, onCopy, onManage, onFollowChange }) {
           <span className="text-[10px] text-neutral-500 text-right leading-tight">Min to copy<br /><span className="text-[12px] font-semibold text-zinc-100">{formatMoney(t.minCopyAmount, currency)}</span></span>
           {t.myCopy
             ? <button type="button" onClick={onManage}><Badge tone="success">{t.myCopy.status === 'paused' ? 'Paused' : 'Copying'}</Badge></button>
-            : <Button className="px-5" disabled={!t.acceptingCopiers} onClick={() => onCopy(t)}>Copy</Button>}
+            : <Button className="px-5" disabled={!t.acceptingCopiers} onClick={() => onCopy(t)}>{locked && <Lock className="w-3.5 h-3.5" />}Copy</Button>}
         </div>
       </div>
     </Panel>
@@ -79,6 +80,7 @@ export default function CopyTrading({ initialTab = 'experts' }) {
   useEffect(() => { const t = setInterval(() => document.visibilityState === 'visible' && reload(), 30000); return () => clearInterval(t); }, [reload]);
   const copies = useLoader(() => copyTradingApi.copies(), [tab]);
   const [copyTarget, setCopyTarget] = useState(null);
+  const lock = useLockedAction('copyTrading');
 
   const traders = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -131,7 +133,7 @@ export default function CopyTrading({ initialTab = 'experts' }) {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {traders.map((t) => (
-                <TraderCard key={t.traderId} t={t} currency={currency} onOpen={openTrader} onCopy={setCopyTarget} onManage={manage} onFollowChange={reload} />
+                <TraderCard key={t.traderId} t={t} currency={currency} onOpen={openTrader} onCopy={lock.guard(setCopyTarget)} locked={lock.locked} onManage={manage} onFollowChange={reload} />
               ))}
             </div>
           )}
@@ -142,6 +144,7 @@ export default function CopyTrading({ initialTab = 'experts' }) {
 
       <p className="text-[11px] text-neutral-500 mt-6 flex items-center gap-1"><Clock className="w-3 h-3" />Copy trading carries risk. Past performance does not guarantee future results.</p>
 
+      {lock.prompt}
       {copyTarget && (
         <CopyModal
           trader={copyTarget}

@@ -1,7 +1,8 @@
 // Investment plans: pick a plan, stake an amount, watch it earn, get paid at the end.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bot, Clock, ArrowRight, CandlestickChart } from 'lucide-react';
+import { Bot, Clock, ArrowRight, CandlestickChart, Lock } from 'lucide-react';
+import { useLockedAction } from '../AccessGate';
 import { packagesApi, apiError } from '../../api/products';
 import { useUserAuth } from '../../context/UserAuthContext';
 import { toast } from '../../lib/toast';
@@ -105,6 +106,7 @@ export default function TradingHub() {
   const packages = useLoader(() => packagesApi.packages(), []);
   const activity = useLoader(() => packagesApi.activities(), []);
   const [startPkg, setStartPkg] = useState(null);
+  const lock = useLockedAction('trading');
   const trades = activity.data?.trades || [];
   const running = trades.filter((t) => t.status === 'in-progress');
   const now = useNow(running.length > 0);
@@ -149,7 +151,7 @@ export default function TradingHub() {
               <p className="text-2xl font-semibold text-emerald-400 mt-2 tabular-nums">{p.totalReturnPercent}%</p>
               <p className="text-[10px] text-neutral-500">over {p.duration} hour{p.duration === 1 ? '' : 's'} · {p.rate}% per {INTERVAL[p.interval] || p.interval}</p>
               <p className="text-xs text-neutral-400 mt-3">{formatMoney(p.minAmount, currency)} – {formatMoney(p.maxAmount, currency)}</p>
-              <Button className="mt-3 w-full" onClick={() => setStartPkg(p)}>Start</Button>
+              <Button className="mt-3 w-full" onClick={lock.guard(() => setStartPkg(p))}>{lock.locked && <Lock className="w-3.5 h-3.5" />}Start</Button>
             </div>
           ))}
         </div>
@@ -164,6 +166,7 @@ export default function TradingHub() {
         )}
       </Panel>
 
+      {lock.prompt}
       {startPkg && <StartModal pkg={startPkg} balance={user?.balance || 0} currency={currency} onClose={() => setStartPkg(null)} onStarted={refresh} />}
     </Page>
   );

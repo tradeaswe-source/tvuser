@@ -1,21 +1,20 @@
-// Desktop navigation (1024px and wider): a slim icon rail of sections beside a panel that
-// lists the open section's pages. The panel folds away to leave just the rail; the choice is
-// remembered on this device. Phones never see it (`.tv-side` only shows from 1024px) and
-// keep their tab bar and drawer, which reuse NAV_GROUPS.
+// Desktop navigation (1024px and wider): one column, top to bottom — brand, a balance
+// snapshot, the menu in short labelled groups, a Deposit button and your account.
+// It can fold to icons only; the choice is remembered on this device. Phones never see it
+// (`.tv-side` only shows from 1024px) and keep their tab bar and drawer, which reuse NAV_GROUPS.
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Gem, TrendingUp, Bot, Users, Cpu, PieChart, Layers,
   ArrowDownToLine, ArrowUpFromLine, History, Wallet, Trophy,
-  User, Crown, Bell, LifeBuoy, Gift, LogOut, Sparkles, PanelLeftClose, PanelLeftOpen,
+  User, Crown, Bell, LifeBuoy, Gift, LogOut, Sparkles, PanelLeftClose, PanelLeftOpen, Plus, BadgeCheck,
   Banknote, Fuel, BarChart3, Landmark, Boxes, CalendarClock, CandlestickChart, Globe2, Sprout, Coins, UserCircle2,
 } from "lucide-react";
 import UserAvatar from "../UserAvatar";
-import { BrandLogo } from "../../lib/useBrand";
+import useBrand, { BrandLogo } from "../../lib/useBrand";
 import { useUserAuth } from "../../context/UserAuthContext";
 import { useBalance } from "../../context/BalanceContext";
 import { formatMoney } from "../products/ui";
-import { useTicker, fmtPrice } from "../../lib/useTicker";
 
 export const NAV_GROUPS = [
   { key: "home", title: "Overview", icon: LayoutDashboard, items: [
@@ -62,103 +61,80 @@ export const isNavOn = (pathname, it) => pathname === it.to || pathname.startsWi
 /** The section a path belongs to (falls back to Overview). */
 export const groupOf = (pathname) => NAV_GROUPS.find((g) => g.items.some((it) => isNavOn(pathname, it))) || NAV_GROUPS[0];
 
-// Rail 64px + panel 232px. Folded leaves the rail only. The content follows via --sb-w.
+// Open 264px, folded 76px (icons only). The content follows via --sb-w.
 const FOLD_KEY = "tv:sidebar-folded";
 const readFolded = () => { try { return localStorage.getItem(FOLD_KEY) === "1"; } catch { return false; } };
-
-function Ticker() {
-  const rows = useTicker();
-  return (
-    <div className="tv-ticker" aria-label="Market prices">
-      {(rows || [{ symbol: "BTC" }, { symbol: "ETH" }, { symbol: "SOL" }]).map((r) => (
-        <Link key={r.symbol} to="/trademain" className="tv-ticker-row">
-          <span className="tv-ticker-sym">{r.symbol}</span>
-          <span className="tv-ticker-px tabular-nums">{r.price ? fmtPrice(r.price) : "—"}</span>
-          <span className={`tv-ticker-ch tabular-nums ${r.change == null ? "" : r.change >= 0 ? "is-up" : "is-down"}`}>
-            {r.change == null ? "" : `${r.change >= 0 ? "+" : ""}${r.change.toFixed(2)}%`}
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
-}
 
 export default function DesktopSidebar() {
   const { pathname } = useLocation();
   const { user, logout } = useUserAuth();
   const { balance, currency } = useBalance() || {};
+  const brand = useBrand();
   const [folded, setFolded] = useState(readFolded);
-  const [openKey, setOpenKey] = useState(() => groupOf(pathname).key);
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.email || "";
-  const here = groupOf(pathname);
-  const open = NAV_GROUPS.find((g) => g.key === openKey) || here;
+  const verified = !!user?.verification?.identityVerified;
+  const tab = folded ? -1 : undefined;
 
-  // Navigating elsewhere brings the panel back to the section you are in.
-  useEffect(() => { setOpenKey(groupOf(pathname).key); }, [pathname]);
   useEffect(() => {
-    document.documentElement.style.setProperty("--sb-w", folded ? "64px" : "296px");
+    document.documentElement.style.setProperty("--sb-w", folded ? "76px" : "264px");
     try { localStorage.setItem(FOLD_KEY, folded ? "1" : "0"); } catch { /* private mode */ }
   }, [folded]);
 
-  const pickGroup = (g) => {
-    setOpenKey(g.key);
-    if (folded) setFolded(false);
-  };
-
   return (
     <aside className={`tv-side ${folded ? "is-folded" : ""}`} aria-label="Main navigation">
-      {/* Rail: brand, sections, then you */}
-      <div className="tv-rail">
-        <Link to="/dashboard" className="tv-rail-brand" aria-label="Home"><BrandLogo square className="w-7 h-7" /></Link>
-        <nav className="tv-rail-nav" aria-label="Sections">
-          {NAV_GROUPS.map((g) => (
-            <button key={g.key} type="button" data-no-busy onClick={() => pickGroup(g)} data-tip={g.title}
-              aria-pressed={open.key === g.key && !folded}
-              className={`tv-rail-btn tv-tip ${here.key === g.key ? "is-here" : ""} ${open.key === g.key && !folded ? "is-open" : ""}`}>
-              <g.icon className="w-[18px] h-[18px]" strokeWidth={1.8} />
-            </button>
-          ))}
-        </nav>
-        <div className="tv-rail-foot">
-          <button type="button" data-no-busy onClick={() => setFolded((v) => !v)} className="tv-rail-btn tv-tip"
-            data-tip={folded ? "Show menu" : "Hide menu"} aria-label={folded ? "Show menu" : "Hide menu"} aria-expanded={!folded}>
-            {folded ? <PanelLeftOpen className="w-[18px] h-[18px]" strokeWidth={1.8} /> : <PanelLeftClose className="w-[18px] h-[18px]" strokeWidth={1.8} />}
-          </button>
-          <Link to="/settings" className="tv-rail-me tv-tip" data-tip={name || "Your account"} aria-label="Your profile">
-            <UserAvatar user={user} className="w-full h-full flex items-center justify-center" initialsClassName="bg-blue-600/20 text-blue-300 flex items-center justify-center text-[11px] font-semibold" />
-          </Link>
-        </div>
+      <div className="tv-sb-head">
+        <Link to="/dashboard" className="tv-sb-brand" aria-label="Home">
+          <BrandLogo square className="w-7 h-7 shrink-0" />
+          <span className="tv-sb-name">{brand || "Dashboard"}</span>
+        </Link>
+        <button type="button" data-no-busy onClick={() => setFolded((v) => !v)} className="tv-sb-fold tv-tip"
+          data-tip={folded ? "Show menu" : "Hide menu"} aria-label={folded ? "Show menu" : "Hide menu"} aria-expanded={!folded}>
+          {folded ? <PanelLeftOpen className="w-[17px] h-[17px]" strokeWidth={1.8} /> : <PanelLeftClose className="w-[17px] h-[17px]" strokeWidth={1.8} />}
+        </button>
       </div>
 
-      {/* Panel: the open section */}
-      <div className="tv-panel" aria-hidden={folded}>
-        <div className="tv-panel-head">
-          <p className="tv-panel-kicker">Section</p>
-          <p key={open.key} className="tv-panel-title">{open.title}</p>
-        </div>
-        <ul key={open.key} className="tv-panel-list">
-          {open.items.map((it, i) => {
-            const on = isNavOn(pathname, it);
-            return (
-              <li key={it.to} style={{ animationDelay: `${i * 35}ms` }}>
-                <Link to={it.to} aria-current={on ? "page" : undefined} tabIndex={folded ? -1 : undefined} className={`tv-panel-link ${on ? "is-on" : ""}`}>
-                  <it.icon className="w-4 h-4 shrink-0" strokeWidth={1.8} />
-                  <span className="truncate">{it.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      <Link to="/wallet" tabIndex={tab} className="tv-sb-stat" aria-hidden={folded}>
+        <span className="tv-sb-kicker">Available balance</span>
+        <span className="tv-sb-stat-row">
+          <span className="tv-sb-stat-value tabular-nums">{currency ? formatMoney(balance || 0, currency) : "—"}</span>
+          {verified
+            ? <span className="tv-sb-chip is-ok"><BadgeCheck className="w-3 h-3" />Verified</span>
+            : <span className="tv-sb-chip"><Crown className="w-3 h-3" />{user?.accountTypeName || "Basic"}</span>}
+        </span>
+      </Link>
 
-        <div className="tv-panel-foot">
-          <Link to="/wallet" tabIndex={folded ? -1 : undefined} className="tv-equity">
-            <span className="tv-panel-kicker">Account balance</span>
-            <span className="tv-equity-value tabular-nums">{currency ? formatMoney(balance || 0, currency) : "—"}</span>
-            <span className="tv-equity-plan"><Crown className="w-3 h-3" />{user?.accountTypeName || "Basic"}</span>
+      <nav className="tv-sb-nav" aria-label="Menu">
+        {NAV_GROUPS.map((g) => (
+          <div key={g.key} className="tv-sb-group">
+            <p className="tv-sb-kicker tv-sb-group-title">{g.title}</p>
+            {g.items.map((it) => {
+              const on = isNavOn(pathname, it);
+              return (
+                <Link key={it.to} to={it.to} aria-current={on ? "page" : undefined} data-tip={it.label}
+                  className={`tv-sb-item tv-tip ${on ? "is-on" : ""}`}>
+                  <it.icon className="w-[17px] h-[17px] shrink-0" strokeWidth={2} />
+                  <span className="tv-sb-label">{it.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+
+      <div className="tv-sb-foot">
+        <Link to="/deposite" className="tv-sb-deposit tv-tip" data-tip="Deposit">
+          <Plus className="w-4 h-4 shrink-0" strokeWidth={2.4} /><span className="tv-sb-label">Deposit</span>
+        </Link>
+        <div className="tv-sb-me">
+          <Link to="/settings" className="tv-sb-avatar" aria-label="Your profile">
+            <UserAvatar user={user} className="w-full h-full flex items-center justify-center" initialsClassName="tv-sb-initials" />
           </Link>
-          <Ticker />
-          <button type="button" tabIndex={folded ? -1 : undefined} onClick={() => logout?.()} className="tv-panel-out">
-            <LogOut className="w-4 h-4" />Sign out
+          <Link to="/settings" tabIndex={tab} className="tv-sb-who">
+            <span className="tv-sb-who-name">{name}</span>
+            <span className="tv-sb-who-sub">{verified ? "Verified investor" : "Investor"}</span>
+          </Link>
+          <button type="button" tabIndex={tab} onClick={() => logout?.()} className="tv-sb-out" aria-label="Sign out" title="Sign out">
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </div>

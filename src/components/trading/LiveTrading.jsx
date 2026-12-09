@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { CandlestickChart, Search, X, ChevronDown, Star, TrendingUp, TrendingDown, Activity } from 'lucide-react';
+import { useLockedAction, FundToUnlock } from '../AccessGate';
 import { marketApi, apiError } from '../../api/products';
 import { useUserAuth } from '../../context/UserAuthContext';
 import { toast } from '../../lib/toast';
@@ -145,6 +146,7 @@ function MarketChart({ pair, q, ticks, onPick }) {
 /* ------------------------------ order ticket ------------------------------ */
 
 function OrderTicket({ pair, q, balance, currency, usdRate, onPlaced }) {
+  const lock = useLockedAction('trading');
   const [side, setSide] = useState('buy');
   const [amount, setAmount] = useState('');
   const [leverage, setLeverage] = useState(1);
@@ -234,9 +236,11 @@ function OrderTicket({ pair, q, balance, currency, usdRate, onPlaced }) {
         <div className="flex justify-between py-2"><dt className="text-neutral-500">Entry</dt><dd className="tabular-nums">{fmtPrice(price)}</dd></div>
         {liq && <div className="flex justify-between py-2"><dt className="text-neutral-500">Liquidation</dt><dd className="tabular-nums text-amber-400">{fmtPrice(liq)}</dd></div>}
       </dl>
-      <Button className={`w-full h-12 mt-4 !text-[14px] ${buy ? '!bg-emerald-500 hover:!bg-emerald-400 shadow-[0_12px_26px_-14px_#10b981]' : '!bg-red-500 hover:!bg-red-400 shadow-[0_12px_26px_-14px_#ef4444]'}`} busy={busy} disabled={invalid} onClick={submit}>
-        {buy ? `Buy ${pair.base}` : `Sell ${pair.base}`}{n > 0 && ` · ${formatMoney(n, currency)}`}
-      </Button>
+      {lock.locked ? <FundToUnlock info={lock.info} className="mt-4" /> : (
+        <Button className={`w-full h-12 mt-4 !text-[14px] ${buy ? '!bg-emerald-500 hover:!bg-emerald-400 shadow-[0_12px_26px_-14px_#10b981]' : '!bg-red-500 hover:!bg-red-400 shadow-[0_12px_26px_-14px_#ef4444]'}`} busy={busy} disabled={invalid} onClick={submit}>
+          {buy ? `Buy ${pair.base}` : `Sell ${pair.base}`}{n > 0 && ` · ${formatMoney(n, currency)}`}
+        </Button>
+      )}
       {closed && <p className="mt-3 rounded-xl bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-[11px] text-amber-300">This market is closed right now. You can trade it again when it reopens.</p>}
       <p className="text-[10px] text-neutral-500 mt-2.5 text-center leading-relaxed">Orders fill at the live market price. With leverage you can lose your whole amount.</p>
     </section>

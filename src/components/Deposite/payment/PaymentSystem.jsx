@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Landmark, Bitcoin } from 'lucide-react';
 import PaymentFlow, { postProof } from '../../payment/PaymentFlow';
+import { useAccess } from '../../AccessGate';
 import { useUserAuth } from '../../../context/UserAuthContext';
 import { API_BASE_URL } from '../../../api/config';
 import { Page, Panel, Button, Loading } from '../../products/ui';
@@ -32,6 +33,7 @@ export function useDepositSystem(token) {
 
 export default function PaymentSystem() {
   const { token } = useUserAuth();
+  const access = useAccess();
   const navigate = useNavigate();
   const system = useDepositSystem(token);
 
@@ -60,6 +62,7 @@ export default function PaymentSystem() {
       heading="Deposit funds"
       subheading="Send money with any method below, then upload your receipt. It is added to your balance once we confirm it."
       editableAmount
+      minAmount={access.data?.minDeposit?.amount || 0}
       amountPlaceholder={(cur) => `Deposit Amount (${cur})`}
       instructions={INSTRUCTIONS}
       onSubmit={async ({ method, file, amount, currency }) => {

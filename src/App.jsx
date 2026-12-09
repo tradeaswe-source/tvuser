@@ -279,10 +279,10 @@ function appRoutes() {
       <Route path="/dashboard" element={<HomeDashboardMobile />} />
       <Route path="/payment" element={<PaymentSystem />} />
       <Route path="/settings" element={<SettingsProfileMobile />} />
-      <Route path="/trade" element={<AccessGate feature="trading"><TradingHub /></AccessGate>} />
-      <Route path="/trademain" element={<AccessGate feature="trading"><LiveTrading /></AccessGate>} />
-      <Route path="/markets/:category" element={<AccessGate feature="trading"><LiveTrading /></AccessGate>} />
-      <Route path="/copytrade" element={<AccessGate feature="copyTrading"><CopyTradingMobile /></AccessGate>} />
+      <Route path="/trade" element={<TradingHub />} />
+      <Route path="/trademain" element={<LiveTrading />} />
+      <Route path="/markets/:category" element={<LiveTrading />} />
+      <Route path="/copytrade" element={<CopyTradingMobile />} />
       <Route path="/copy-positions" element={<CopyTradingPositions />} />
       <Route path="/copytrade/trader/:traderId" element={<TraderProfile />} />
       <Route path="/mining" element={<AccessGate feature="mining"><MiningPage /></AccessGate>} />

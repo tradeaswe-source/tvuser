@@ -1,7 +1,8 @@
 // Expanded trader view: full stats and complete trade history.
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Users } from 'lucide-react';
+import { ArrowLeft, Users, Lock } from 'lucide-react';
+import { useLockedAction } from '../AccessGate';
 import { copyTradingApi } from '../../api/products';
 import {
   Page, Panel, Button, Badge, Tabs, inputClass, Loading, ErrorState, Empty, useLoader, formatMoney, formatDate, formatNumber
@@ -176,6 +177,7 @@ export default function TraderProfile() {
   const navigate = useNavigate();
   const [tab, setTab] = useState('stats');
   const [copyOpen, setCopyOpen] = useState(false);
+  const lock = useLockedAction('copyTrading');
   const { data, loading, error, reload } = useLoader(() => copyTradingApi.trader(traderId), [traderId]);
   // Traders on autopilot trade on their own: keep figures current.
   useEffect(() => { const t = setInterval(() => document.visibilityState === 'visible' && reload(), 30000); return () => clearInterval(t); }, [reload]);
@@ -216,7 +218,8 @@ export default function TraderProfile() {
           <FollowButton key={`${t.traderId}-${t.isFollowing}`} trader={t} size="md" onChange={reload} />
           {t.myCopy
             ? <Button variant="secondary" onClick={() => navigate('/copy-positions')}>You're copying · manage</Button>
-            : <Button disabled={!t.acceptingCopiers} onClick={() => setCopyOpen(true)}>{t.acceptingCopiers ? 'Copy' : 'Not accepting copiers'}</Button>}
+            : <Button disabled={!t.acceptingCopiers} onClick={lock.guard(() => setCopyOpen(true))}>{lock.locked && t.acceptingCopiers && <Lock className="w-3.5 h-3.5" />}{t.acceptingCopiers ? 'Copy' : 'Not accepting copiers'}</Button>}
+          {lock.prompt}
           <span className="text-sm text-neutral-400 sm:ml-auto">Minimum to copy <span className="font-semibold text-white">{formatMoney(t.minCopyAmount, data.currency)}</span> · {t.commissionRate}% fee on profit</span>
         </div>
       </Panel>
