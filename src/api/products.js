@@ -1,4 +1,4 @@
-// API client for cold storage, cards, wallets, stocks and staking.
+// API client for wallets, stocks and staking.
 import axios from 'axios';
 import { API_BASE_URL } from './config';
 
@@ -19,16 +19,6 @@ export const apiError = (err, fallback = 'Something went wrong') =>
 export const portfolioApi = {
   summary: () => unwrap(client.get('/portfolio/summary')),
   holdings: () => unwrap(client.get('/portfolio/holdings'))
-};
-
-export const coldStorageApi = {
-  list: () => unwrap(client.get('/cold-storage')),
-  create: (body) => unwrap(client.post('/cold-storage', body)),
-  deposit: (id, amount) => unwrap(client.post(`/cold-storage/${id}/deposit`, { amount })),
-  unlock: (id, amount) => unwrap(client.post(`/cold-storage/${id}/unlock`, { amount })),
-  cancelUnlock: (id) => unwrap(client.post(`/cold-storage/${id}/cancel-unlock`)),
-  release: (id) => unwrap(client.post(`/cold-storage/${id}/release`)),
-  close: (id) => unwrap(client.delete(`/cold-storage/${id}`))
 };
 
 export const walletsApi = {
@@ -115,18 +105,6 @@ export const rewardsApi = {
   get: () => unwrap(client.get('/rewards')),
   claim: (milestoneId) => unwrap(client.post(`/rewards/milestones/${milestoneId}/claim`)),
   cancel: (claimId) => unwrap(client.post(`/rewards/claims/${claimId}/cancel`))
-};
-
-/** Cards from the admin's Card Settings, and the user's card requests (purchase + activation payments). */
-export const cardRequestsApi = {
-  catalog: () => unwrap(client.get('/card-requests/catalog')),
-  list: () => unwrap(client.get('/card-requests')),
-  create: (productId, holder) => unwrap(client.post('/card-requests', { productId, holder })),
-  cancel: (id) => unwrap(client.post(`/card-requests/${id}/cancel`)),
-  pay: (id, which, formData) => unwrap(client.post(`/card-requests/${id}/pay/${which}`, formData, { timeout: 60000 })),
-  details: (id) => unwrap(client.get(`/card-requests/${id}/details`)),
-  setPin: (id, pin, confirmPin) => unwrap(client.post(`/card-requests/${id}/pin`, { pin, confirmPin })),
-  changePin: (id, currentPin, newPin, confirmPin) => unwrap(client.put(`/card-requests/${id}/pin`, { currentPin, newPin, confirmPin }))
 };
 
 /** AI Smart Trader bots and the user's subscriptions. */

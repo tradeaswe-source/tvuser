@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Wallet, TrendingUp, Banknote, Activity, ArrowDownToLine, ArrowUpFromLine, CandlestickChart,
-  Users, Layers, Snowflake, Bell, ShieldCheck, ArrowRight,
+  Users, Layers, Cpu, Bell, ShieldCheck, ArrowRight,
 } from "lucide-react";
 import { portfolioApi, marketApi } from "../../api/products";
 import { formatMoney } from "../products/ui";
@@ -182,7 +182,7 @@ function DesktopActivityInner() {
 const PARTS = [
   ["cash", "Cash", "#71717a"], ["crypto", "Crypto", "#f97316"], ["trading", "Trading", "var(--color-blue-500)"], ["copyTrading", "Copy trading", "#a78bfa"],
   ["staking", "Staking", "#f59e0b"], ["stocks", "Stocks", "#38bdf8"],
-  ["coldStorage", "Cold storage", "#22d3ee"], ["mining", "Mining", "#84cc16"], ["cards", "Cards", "#f472b6"],
+  ["mining", "Mining", "#84cc16"],
 ];
 
 function DesktopAllocationInner() {
@@ -220,7 +220,7 @@ const ACTIONS = [
   { to: "/trademain", label: "Trade", icon: CandlestickChart },
   { to: "/copytrade", label: "Copy", icon: Users },
   { to: "/staking", label: "Stake", icon: Layers },
-  { to: "/cold-storage", label: "Vault", icon: Snowflake },
+  { to: "/mining", label: "Mine", icon: Cpu },
 ];
 
 function DesktopQuickActionsInner() {

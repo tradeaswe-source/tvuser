@@ -5,7 +5,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowDownToLine, ArrowUpFromLine, Bot, Copy, Coins,
-  LineChart, Cpu, CreditCard, Lock, Wallet, X, PieChart, Trophy, ArrowLeftRight, History, Plus
+  LineChart, Cpu, Wallet, X, PieChart, Trophy, ArrowLeftRight, History, Plus
 } from "lucide-react";
 import "./Navbar.css";
 import Duo from "./components/icons/Duo";
@@ -28,11 +28,9 @@ const ACTIONS = [
   { to: "/staking", label: "Stake", icon: Coins, tone: "amber" },
   { to: "/invest", label: "Stocks", icon: LineChart, tone: "emerald" },
   { to: "/mining", label: "Mining", icon: Cpu, tone: "amber" },
-  { to: "/cards", label: "Cards", icon: CreditCard, tone: "violet" },
   { to: "/rewards", label: "Rewards", icon: Trophy, tone: "amber" },
   { to: "/assets", label: "Portfolio", icon: PieChart, tone: "sky" },
-  { to: "/wallets", label: "Wallets", icon: Wallet, tone: "slate" },
-  { to: "/cold-storage", label: "Vault", icon: Lock, tone: "rose" }
+  { to: "/wallets", label: "Wallets", icon: Wallet, tone: "slate" }
 ];
 
 function QuickActions({ onClose }) {

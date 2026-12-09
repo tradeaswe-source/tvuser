@@ -3,13 +3,13 @@
 // capsule bar, inset grouped lists with hairline separators.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Wallet, Coins, LineChart, Bot, Copy, Lock, CreditCard, Cpu, PieChart } from 'lucide-react';
+import { ChevronRight, Wallet, Coins, LineChart, Bot, Copy, Cpu, PieChart } from 'lucide-react';
 import { portfolioApi } from '../../api/products';
 import { CoinIcon } from '../wallet/shared';
 import { STATIC_BASE_URL } from '../../api/config';
 import { Page, Loading, ErrorState, Empty, AnimatedNumber, useLoader, formatMoney } from './ui';
 
-const ICONS = { cash: Wallet, coins: Coins, crypto: Coins, stocks: LineChart, trading: Bot, copyTrading: Copy, coldStorage: Lock, cards: CreditCard, mining: Cpu };
+const ICONS = { cash: Wallet, coins: Coins, crypto: Coins, stocks: LineChart, trading: Bot, copyTrading: Copy, mining: Cpu };
 
 /** Capsule split into segments, like iPhone Storage. Each segment grows in from the left. */
 function SegmentBar({ groups }) {

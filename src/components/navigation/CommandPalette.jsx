@@ -13,7 +13,7 @@ export const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(
 const ALIASES = {
   "/deposite": "add money fund top up pay in", "/withdraw": "cash out send payout", "/transactionhistory": "history ledger activity",
   "/settings": "account profile password security", "/support": "help ticket contact", "/trademain": "buy sell chart",
-  "/accountupgrade": "plan tier vip", "/cold-storage": "vault save lock", "/assets": "portfolio wallet balance holdings",
+  "/accountupgrade": "plan tier vip", "/assets": "portfolio wallet balance holdings",
 };
 
 export default function CommandPalette() {

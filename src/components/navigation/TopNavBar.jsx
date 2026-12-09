@@ -19,7 +19,7 @@ const TITLES = {
   "/dashboard": "Dashboard", "/trademain": "Live trading", "/trade": "Investment plans", "/copytrade": "Copy trading", "/copy-positions": "Copy trading",
   "/mining": "Mining", "/ai-trader": "AI Smart Trader", "/assets": "My assets", "/invest": "Stocks",
   "/staking": "Staking", "/deposite": "Deposit", "/deposit/crypto": "Deposit crypto", "/withdraw": "Withdraw", "/convert": "Convert",
-  "/wallet": "All assets", "/transactionhistory": "Transactions", "/cold-storage": "Cold storage", "/cards": "Cards", "/rewards": "Rewards",
+  "/wallet": "All assets", "/transactionhistory": "Transactions", "/rewards": "Rewards",
   "/wallets": "Connect wallet", "/settings": "Profile", "/accountupgrade": "Upgrade account",
   "/notification": "Notifications", "/support": "Support", "/opensupport": "Support", "/referrals": "Referrals", "/payment": "Payment",
   "/markets/forex": "Forex", "/markets/commodities": "Commodities", "/markets/indices": "Indices",

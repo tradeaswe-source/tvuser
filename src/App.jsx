@@ -26,6 +26,7 @@ const AccountUpgradeMobile = lazy(() => import("./components/accountupgrade/Acco
 const AccountReferralMobile = lazy(() => import("./components/referrals/AccountReferral1"));
 const CopyTradingMobile = lazy(() => import("./components/copytrade/CopyTrading"));
 const CopyTradingPositions = lazy(() => import("./components/copytrade/CopyTradingPositions"));
+const TraderProfile = lazy(() => import("./components/copytrade/TraderProfile"));
 import MiningMobile from "./components/mining/Mining";
 
 // Trading & mining
@@ -38,9 +39,6 @@ const Investing = lazy(() => import("./components/products/Investing"));
 const Assets = lazy(() => import("./components/products/Assets"));
 import { BrandLogo } from "./lib/useBrand";
 const Staking = lazy(() => import("./components/products/Staking"));
-const ColdStorage = lazy(() => import("./components/products/ColdStorage"));
-const Cards = lazy(() => import("./components/products/Cards"));
-const CardActivation = lazy(() => import("./components/products/Cards").then((m) => ({ default: m.CardActivation })));
 const Rewards = lazy(() => import("./components/products/Rewards"));
 const SmartTrader = lazy(() => import("./components/products/SmartTrader"));
 const WalletConnect = lazy(() => import("./components/products/WalletConnect"));
@@ -302,10 +300,7 @@ function appRoutes() {
       <Route path="/assets" element={<Assets />} />
       <Route path="/invest" element={<Investing />} />
       <Route path="/staking" element={<Staking />} />
-      <Route path="/cold-storage" element={<ColdStorage />} />
-      <Route path="/cards" element={<Cards />} />
       <Route path="/rewards" element={<Rewards />} />
-      <Route path="/cards/activate/:id" element={<CardActivation />} />
       <Route path="/ai-trader" element={<SmartTrader />} />
       <Route path="/wallets" element={<WalletConnect />} />
       {/* Old or mistyped links (e.g. /login) land on the dashboard instead of an empty page. */}

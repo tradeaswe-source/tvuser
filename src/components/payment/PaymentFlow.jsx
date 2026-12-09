@@ -1,5 +1,5 @@
 // One payment experience for everything that is paid with the platform's payment
-// methods: deposits, account upgrades, cards, AI bots...
+// methods: deposits, account upgrades, AI bots...
 // The page using it only says what is being paid for and how to submit it:
 //
 //   <PaymentFlow
@@ -8,7 +8,7 @@
 //     editableAmount             // let the user type the amount
 //     instructions={{ title, intro, steps: [...], outro }}
 //     onSubmit={async ({ method, file, amount, currency }) => 'Success message'}
-//     successRedirect="/cards"   // optional, after a successful submit
+//     successRedirect="/trade"   // optional, after a successful submit
 //   />
 //
 // One responsive layout: method, transfer details and proof, then a summary with submit

@@ -1,7 +1,7 @@
 // Account-limit warning + live notification banner, both using FloatingNotice.
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { AlertTriangle, Gauge, Info, ArrowRight, X, Bell, ShieldAlert, ArrowDownLeft, ArrowUpRight, Users, Layers, CreditCard, Mail, Sparkles } from 'lucide-react';
+import { AlertTriangle, Gauge, Info, ArrowRight, X, Bell, ShieldAlert, ArrowDownLeft, ArrowUpRight, Users, Layers, Mail, Sparkles } from 'lucide-react';
 import FloatingNotice, { NoticePill } from './FloatingNotice';
 import { useNotificationStore } from '../../context/NotificationContext';
 
@@ -98,7 +98,7 @@ export function LimitBanner({ info }) {
 
 const TYPE_ICON = {
   security: ShieldAlert, deposit: ArrowDownLeft, withdrawal: ArrowUpRight, copy_trading: Users, staking: Layers,
-  card: CreditCard, message: Mail, welcome: Sparkles, promo: Sparkles
+  message: Mail, welcome: Sparkles, promo: Sparkles
 };
 const TYPE_TONE = { security: 'warning' };
 

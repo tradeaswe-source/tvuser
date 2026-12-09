@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Gem, TrendingUp, Bot, Users, Cpu, PieChart, Layers,
-  ArrowDownToLine, ArrowUpFromLine, History, Snowflake, CreditCard, Wallet, Trophy,
+  ArrowDownToLine, ArrowUpFromLine, History, Wallet, Trophy,
   User, Crown, Bell, LifeBuoy, Gift, LogOut, Sparkles, PanelLeftClose, PanelLeftOpen,
   Banknote, Fuel, BarChart3, Landmark, Boxes, CalendarClock, CandlestickChart, Globe2, Sprout, Coins, UserCircle2,
 } from "lucide-react";
@@ -46,8 +46,6 @@ export const NAV_GROUPS = [
     { to: "/deposite", label: "Deposit", icon: ArrowDownToLine, also: ["/deposit/"] },
     { to: "/withdraw", label: "Withdraw", icon: ArrowUpFromLine },
     { to: "/transactionhistory", label: "Transactions", icon: History },
-    { to: "/cold-storage", label: "Cold storage", icon: Snowflake },
-    { to: "/cards", label: "Cards", icon: CreditCard },
     { to: "/rewards", label: "Rewards", icon: Trophy },
     { to: "/wallets", label: "Connect wallet", icon: Wallet },
   ] },

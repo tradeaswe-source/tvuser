@@ -1,5 +1,4 @@
-// /payment: the shared payment UI for account upgrades (default), card payments
-// (?mode=card) and AI Smart Trader subscriptions (?mode=bot). The amount comes
+// /payment: the shared payment UI for account upgrades (default) and AI Smart Trader subscriptions (?mode=bot). The amount comes
 // from the page that sent the user here; the server prices every payment itself.
 import { useSearchParams } from 'react-router-dom';
 import PaymentFlow, { postProof } from '../payment/PaymentFlow';
@@ -16,27 +15,6 @@ export default function PaymentSystem() {
   const mode = params.get('mode');
   const amount = params.get('amount') || undefined;
 
-  if (mode === 'card') {
-    const which = params.get('stage') === 'activation' ? 'activation' : 'purchase';
-    const id = params.get('cardRequest');
-    return (
-      <PaymentFlow
-        purpose={which === 'purchase' ? 'Card purchase' : 'Card activation'}
-        heading={which === 'purchase' ? 'Pay for your card' : 'Activate your card'}
-        subheading={which === 'purchase' ? 'Once this payment is approved you can activate the card.' : 'Your card becomes active once this payment is approved.'}
-        amount={amount}
-        instructions={{ title: which === 'purchase' ? "Let's get your card" : "Let's activate your card", intro: 'To pay for your card, please follow these simple steps:' }}
-        successRedirect="/cards"
-        onSubmit={async ({ method, file }) => {
-          if (!id) throw new Error('Missing card request');
-          await postProof(`/card-requests/${id}/pay/${which}`, token, { paymentMethod: method.methodId, paymentProof: file });
-          return which === 'purchase'
-            ? 'Card payment submitted. You can activate the card once it is approved.'
-            : 'Activation payment submitted. Your card becomes active once it is approved.';
-        }}
-      />
-    );
-  }
 
   if (mode === 'reward') {
     const id = params.get('rewardClaim');
