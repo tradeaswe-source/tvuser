@@ -278,3 +278,7 @@ body { font-feature-settings: "ss01", "cv11"; }
   background: linear-gradient(160deg, color-mix(in oklab, var(--color-blue-500) 9%, transparent), transparent); }
 .access-fund-ico { width: 32px; height: 32px; flex: none; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
   color: var(--color-blue-400); background: color-mix(in oklab, var(--color-blue-500) 15%, transparent); }
+
+/* Phone drawer: the desktop sidebar's look in a slide-in panel */
+.tv-drawer { display: flex; flex-direction: column; padding: 16px 14px 12px; color: var(--fg); background: var(--dash-panel, var(--card)); border-right: 1px solid var(--line); border-radius: 0 22px 22px 0; }
+.tv-drawer .tv-sb-item { height: 44px; }
